@@ -135,6 +135,7 @@ body[data-view="home"] .brand{flex-direction:column;align-items:center;text-alig
 .tddate .btn{min-width:44px;min-height:44px;padding:0 10px;font-size:20px}
 .tdhead .tddate{flex:1 1 240px}
 .tddate input{width:auto}
+#tdToday{font-size:15px;white-space:nowrap}
 .tdgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .today .f{display:flex;flex-direction:column;gap:6px;min-width:0}
 .today .f label,.today .f .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -373,6 +374,7 @@ tr:last-child td{border-bottom:0}
           <button class="btn" id="tdPrev" type="button" aria-label="Previous day">&lsaquo;</button>
           <input type="date" id="tdDate" aria-label="Day">
           <button class="btn" id="tdNext" type="button" aria-label="Next day">&rsaquo;</button>
+          <button class="btn" id="tdToday" type="button" hidden>Today</button>
         </div>
       </div>
       <div class="tdgrid">
@@ -2414,7 +2416,7 @@ tr:last-child td{border-bottom:0}
   }
   function renderToday(){
     var e=tdEntry(tdDate),ae=document.activeElement;
-    $("#tdDate").value=tdDate;
+    $("#tdDate").value=tdDate;$("#tdToday").hidden=tdDate===ymd(new Date());
     $("#todayTitle").textContent=tdDate===ymd(new Date())?Tr("Today","I dag"):fmtDate(tdDate);
     if(ae!==$("#tdSteps"))$("#tdSteps").value=e.steps!=null?e.steps:"";
     if(ae!==$("#tdSleepH")&&ae!==$("#tdSleepM")){
@@ -2552,6 +2554,7 @@ tr:last-child td{border-bottom:0}
   $("#tdDate").addEventListener("change",function(){if(this.value){tdDate=this.value;renderToday()}});
   $("#tdPrev").addEventListener("click",function(){tdDate=addDays(tdDate,-1);renderToday()});
   $("#tdNext").addEventListener("click",function(){tdDate=addDays(tdDate,1);renderToday()});
+  $("#tdToday").addEventListener("click",function(){tdDate=ymd(new Date());renderToday()});
   $("#tdSteps").addEventListener("input",function(){var v=num(this.value);tdSave("steps",v==null?null:Math.round(Math.min(v,200000)));renderToday()});
   $("#tdQual").addEventListener("input",function(){var v=num(this.value);if(v!=null&&(v<1||v>10))return;tdSave("q",v==null?null:Math.round(v));renderToday()});
   $("#tdQual").addEventListener("change",function(){var v=num(this.value);if(v!=null){v=Math.max(1,Math.min(10,Math.round(v)));this.value=v;tdSave("q",v);renderToday()}});
