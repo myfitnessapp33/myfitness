@@ -2,9 +2,10 @@
    Change VERSION whenever any file below changes; the page then offers "Update".
    Only the app's own files are handled here. Sign-in and the database (Google servers) are never cached by
    this file; Firestore keeps its own offline copy of your data. */
-var VERSION = "mf-2026-12-20-2";
+var VERSION = "mf-2026-12-20-3";
+var OCR_CACHE = "mf-ocr-1";   /* Scan label files (~6 MB): stored on first scan, kept across app updates */
 var FILES = [
-  "./", "index.html", "fb.js", "adapter.js", "pwa.js", "fonts.css", "bg.webp", "manifest.webmanifest",
+  "./", "index.html", "fb.js", "label-ocr.js", "adapter.js", "pwa.js", "fonts.css", "bg.webp", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon-180.png",
   "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2", "fonts/ibm-plex-sans-latin-600-normal.woff2",
@@ -19,7 +20,7 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== OCR_CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -30,6 +31,14 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;          /* Google sign-in and database: straight to the network */
+  if (url.pathname.indexOf("/ocr/") >= 0) {
+    e.respondWith(caches.open(OCR_CACHE).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        return hit || fetch(req).then(function (r) { if (r.ok) c.put(req, r.clone()); return r; });
+      });
+    }));
+    return;
+  }
   if (req.mode === "navigate") {
     e.respondWith(caches.match("index.html").then(function (hit) { return hit || fetch(req); }));
     return;

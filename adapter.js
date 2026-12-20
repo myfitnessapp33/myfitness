@@ -147,6 +147,21 @@
     };
   }
 
+  /* ---------- Scan label: same interface as Claude's "sample", answered by on-device text recognition ---------- */
+  function labelScan() {
+    if (!window.mfLabelOCR) return null;
+    var f = function (prompt, opts) {
+      var img = opts && opts.images && opts.images[0];
+      if (!img) return Promise.reject(new Error("no photo"));
+      return window.mfLabelOCR(img, DA).then(function (d) { return { text: JSON.stringify(d) }; });
+    };
+    f.limits = function () { return Promise.resolve({ images: true }); };
+    /* in the real app the button can open the camera directly */
+    var inp = document.getElementById("scanFile");
+    if (inp) inp.setAttribute("capture", "environment");
+    return f;
+  }
+
   /* ---------- downloads (Export my data) ---------- */
   function save(o) {
     return new Promise(function (res, rej) {
@@ -165,7 +180,7 @@
     user: { id: function () { return whenUser().then(function (u) { return u.uid; }); } },
     db: { collection: collection },
     downloads: { save: save },
-    sample: null            /* label scanning needs its own AI key: off for now */
+    sample: labelScan()     /* Scan label: read on the phone (label-ocr.js), no AI key needed */
   };
   window.claude = { use: function (k) { return Promise.resolve(services[k] || null); } };
 
