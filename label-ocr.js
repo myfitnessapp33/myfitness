@@ -114,6 +114,7 @@
     withDot(raw, 2);
     return out;
   }
+  var NAMES = /energi|energy|kcal|pr[o0]tein|kulhydrat|karbohydrat|carbohydrat|kolhydrat|hiilihydraat|fedt|\bfat\b|fett|rasva|salt|suola|fib/;
   function macroRaw(text, keys) {
     var lines = text.split(/\n/);
     for (var i = 0; i < lines.length; i++) {
@@ -125,7 +126,8 @@
         if (ones) { var k = ones[1].length, oc = [{ v: +"111".slice(0, k), pen: 0 }, { v: +"111".slice(0, k + 1), pen: 1 }];
           if (k > 1) oc.push({ v: +"111".slice(0, k - 1), pen: 1 }); return oc.filter(function (c) { return c.v <= 100; }); }
       }
-      if (!ns.length && lines[i + 1] && !/[a-zæøå]{4,}/.test(lines[i + 1])) ns = numsIn(lines[i + 1]);
+      /* the number on the line below (two-line rows, stray marks): only if that line names no other nutrient */
+      if (!ns.length && lines[i + 1] && !NAMES.test(lines[i + 1]) && !SKIP.test(lines[i + 1])) ns = numsIn(lines[i + 1]).filter(function (x) { return x.raw !== "100"; });
       if (ns.length) {
         var raw = ns[0].raw, after = tail.slice(ns[0].i + raw.length, ns[0].i + raw.length + 2);
         /* "12 g" with the g read correctly: no 9-guessing needed */
@@ -138,8 +140,8 @@
   function parse(raw) {
     var t = clean(raw);
     var kcal = kcalFrom(t);
-    var P = macroRaw(t, /pr[o0]tein/), C = macroRaw(t, /kulhydrat|carbohydrat|kohlenhydrat|kolhydrat/),
-        F = macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b/);
+    var P = macroRaw(t, /pr[o0]tein/), C = macroRaw(t, /kulhydrat|karbohydrat|carbohydrat|kohlenhydrat|kolhydrat|hiilihydraat|k[ou]hydrat/),
+        F = macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b|\brasva\b/);
     var basis = /100\s*(g|ml|gram)/.test(t) || !/(portion|serving|pr\.?\s*stk|per stk)/.test(t) ? "100g" : "serving";
     if (basis === "100g" && kcal != null && kcal > 950) kcal = null;
     var d = { protein: pick(P), carbs: pick(C), fat: pick(F) };
@@ -156,6 +158,16 @@
         var plain = d.protein * 4 + d.carbs * 4 + d.fat * 9;
         if (plain >= 10) kcal = Math.round(plain);
       }
+    }
+    else if (kcal != null && (P.length + C.length + F.length) && !(P.length && C.length && F.length)) {
+      /* one macro unreadable: the others must not add up to more than the calories (e.g. "159" = 1,5 g fat, not 15 g) */
+      var opt = function (cs) { return cs.length ? cs : [{ v: null, pen: 0 }]; }, bestP = null;
+      opt(P).forEach(function (p) { opt(C).forEach(function (c) { opt(F).forEach(function (f) {
+        var sum = (p.v || 0) * 4 + (c.v || 0) * 4 + (f.v || 0) * 9, pen = p.pen + c.pen + f.pen;
+        if (sum > kcal * 1.08) return;
+        if (!bestP || pen < bestP.pen || (pen === bestP.pen && sum > bestP.sum)) bestP = { pen: pen, sum: sum, p: p.v, c: c.v, f: f.v };
+      }); }); });
+      if (bestP) { d.protein = bestP.p; d.carbs = bestP.c; d.fat = bestP.f; }
     }
     if (kcal == null && d.protein != null && d.carbs != null && d.fat != null) kcal = Math.round(d.protein * 4 + d.carbs * 4 + d.fat * 9);
     d.kcal = kcal;
