@@ -33,23 +33,57 @@
     return loading;
   }
 
-  /* grey, contrast-stretched, at least ~1600 px on the long side: what Tesseract reads best */
-  function prepare(blob) {
+  /* The photo, ready for Tesseract, in one of three ways:
+     mode 0: grey with the contrast stretched (good for ordinary labels)
+     mode 1: black-on-white by comparing each pixel with its surroundings (shadows, glare, uneven light)
+     mode 2: the same for light print on a dark or coloured label (e.g. white text on a blue cup) */
+  function prepare(blob, mode, specks) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(blob), img = new Image();
       img.onload = function () {
-        var w = img.naturalWidth, h = img.naturalHeight, k = Math.max(1, 2000 / Math.max(w, h));
-        k = Math.min(k, 2.5);
-        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
-        var x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        var d = x.getImageData(0, 0, c.width, c.height), p = d.data, hist = new Uint32Array(256), i, n = p.length / 4;
-        for (i = 0; i < p.length; i += 4) { var g = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; p[i] = g; hist[g]++; }
-        var lo = 0, hi = 255, acc = 0;
-        for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.01) { lo = i; break; } }
-        acc = 0;
-        for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.01) { hi = i; break; } }
-        var span = Math.max(1, hi - lo);
-        for (i = 0; i < p.length; i += 4) { var v = Math.max(0, Math.min(255, (p[i] - lo) * 255 / span)); p[i] = p[i + 1] = p[i + 2] = v; }
+        var w0 = img.naturalWidth, h0 = img.naturalHeight, k = Math.min(2.5, Math.max(1, 2000 / Math.max(w0, h0)));
+        var W = Math.round(w0 * k), H = Math.round(h0 * k);
+        var c = document.createElement("canvas"); c.width = W; c.height = H;
+        var x = c.getContext("2d"); x.drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
+        var d = x.getImageData(0, 0, W, H), p = d.data, n = W * H, g = new Float32Array(n), i, xx, yy;
+        for (i = 0; i < n; i++) g[i] = (p[i * 4] * 299 + p[i * 4 + 1] * 587 + p[i * 4 + 2] * 114) / 1000;
+        if (!mode) {
+          var hist = new Uint32Array(256), lo = 0, hi = 255, acc = 0;
+          for (i = 0; i < n; i++) hist[g[i] | 0]++;
+          for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.01) { lo = i; break; } }
+          acc = 0;
+          for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.01) { hi = i; break; } }
+          var span = Math.max(1, hi - lo);
+          for (i = 0; i < n; i++) { var v0 = Math.max(0, Math.min(255, (g[i] - lo) * 255 / span)); p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = v0; }
+        } else {
+          var S = new Float64Array((W + 1) * (H + 1)), r = Math.max(8, Math.round(Math.max(W, H) / 80));
+          for (yy = 1; yy <= H; yy++) { var row = 0; for (xx = 1; xx <= W; xx++) { row += g[(yy - 1) * W + xx - 1]; S[yy * (W + 1) + xx] = S[(yy - 1) * (W + 1) + xx] + row; } }
+          for (yy = 0; yy < H; yy++) {
+            var y1 = Math.max(0, yy - r), y2 = Math.min(H, yy + r + 1);
+            for (xx = 0; xx < W; xx++) {
+              var x1 = Math.max(0, xx - r), x2 = Math.min(W, xx + r + 1);
+              var mean = (S[y2 * (W + 1) + x2] - S[y1 * (W + 1) + x2] - S[y2 * (W + 1) + x1] + S[y1 * (W + 1) + x1]) / ((x2 - x1) * (y2 - y1));
+              var v = g[yy * W + xx], ink = mode === 2 ? v > mean + 12 : v < mean - 12;
+              i = (yy * W + xx) * 4; p[i] = p[i + 1] = p[i + 2] = ink ? 0 : 255;
+            }
+          }
+        }
+        if (mode && specks) {
+          /* remove tiny ink specks: the dotted lines between a name and its number ("Fedt ........ 18 g") */
+          var lab = new Uint8Array(W * H), stack = [], comp = [];
+          for (var s0 = 0; s0 < n; s0++) {
+            if (lab[s0] || p[s0 * 4]) continue;
+            comp.length = 0; stack.push(s0); lab[s0] = 1;
+            while (stack.length) {
+              var q = stack.pop(); comp.push(q); var qx = q % W, qy = (q / W) | 0, nq;
+              if (qx > 0 && !lab[nq = q - 1] && !p[nq * 4]) { lab[nq] = 1; stack.push(nq); }
+              if (qx < W - 1 && !lab[nq = q + 1] && !p[nq * 4]) { lab[nq] = 1; stack.push(nq); }
+              if (qy > 0 && !lab[nq = q - W] && !p[nq * 4]) { lab[nq] = 1; stack.push(nq); }
+              if (qy < H - 1 && !lab[nq = q + W] && !p[nq * 4]) { lab[nq] = 1; stack.push(nq); }
+            }
+            if (comp.length < specks) for (var ci = 0; ci < comp.length; ci++) { var o = comp[ci] * 4; p[o] = p[o + 1] = p[o + 2] = 255; }
+          }
+        }
         x.putImageData(d, 0, 0);
         res(c);
       };
@@ -120,6 +154,7 @@
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
       if (!keys.test(l) || SKIP.test(l)) continue;
+      if (/[a-zæøå]{4,}/.test(l.slice(0, l.search(keys)))) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name */
       var tail = l.slice(l.search(keys)), ns = numsIn(tail).filter(function (x) { return x.raw !== "100"; });
       if (!ns.length) {        /* "lig" / "lg" = "11g" or "1g": the 1s read as letters */
         var ones = tail.match(/\s([li1|]{1,3})\s?g\b/);
@@ -131,37 +166,59 @@
       if (ns.length) {
         var raw = ns[0].raw, after = tail.slice(ns[0].i + raw.length, ns[0].i + raw.length + 2);
         /* "12 g" with the g read correctly: no 9-guessing needed */
-        return /^\s?[g9]\b/.test(after) || /^\s?g/.test(after) ? [{ v: ns[0].v, pen: 0 }].filter(function (c) { return c.v <= 100; }) : cands(raw);
+        if (/^\s?g/.test(after) || /^\s[9]\b/.test(after)) {
+          var exact = [{ v: ns[0].v, pen: 0 }];
+          if (raw.indexOf(".") < 0 && raw.length >= 2) exact.push({ v: parseFloat(raw.slice(0, -1) + "." + raw.slice(-1)), pen: 2 });   /* "15g" = "1,5 g", comma lost */
+          return exact.filter(function (c) { return c.v <= 100; });
+        }
+        return cands(raw);
       }
     }
     return [];
   }
   function pick(cs) { return cs.length ? cs.slice().sort(function (a, b) { return a.pen - b.pen; })[0].v : null; }
-  function parse(raw) {
+  function collect(raw) {
     var t = clean(raw);
-    var kcal = kcalFrom(t);
-    var P = macroRaw(t, /pr[o0]tein/), C = macroRaw(t, /kulhydrat|karbohydrat|carbohydrat|kohlenhydrat|kolhydrat|hiilihydraat|k[ou]hydrat/),
-        F = macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b|\brasva\b/);
+    return {
+      t: t, kcal: kcalFrom(t),
+      P: macroRaw(t, /pr[o0]tein/),
+      C: macroRaw(t, /kulhydrat|karbohydrat|carbohydrat|kohlenhydrat|kolhydrat|hiilihydraat|k[ou]hydrat/),
+      F: macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b|\brasva\b/)
+    };
+  }
+  function union(lists) {
+    var m = {};
+    lists.forEach(function (cs) { cs.forEach(function (c) { if (m[c.v] == null || c.pen < m[c.v]) m[c.v] = c.pen; }); });
+    return Object.keys(m).map(function (v) { return { v: parseFloat(v), pen: m[v] }; });
+  }
+  /* readings from one or more passes over the photo -> the answer */
+  function decide(cs, raw) {
+    var t = cs.map(function (c) { return c.t; }).join("\n");
+    /* every kcal reading from every pass; the one seen most often first */
+    var cnt = {}; cs.forEach(function (c) { if (c.kcal != null) cnt[c.kcal] = (cnt[c.kcal] || 0) + 1; });
+    var K = Object.keys(cnt).map(Number).sort(function (a, b) { return cnt[b] - cnt[a]; });
+    var kcal = K.length ? K[0] : null;
+    var P = union(cs.map(function (c) { return c.P; })), C = union(cs.map(function (c) { return c.C; })), F = union(cs.map(function (c) { return c.F; }));
     var basis = /100\s*(g|ml|gram)/.test(t) || !/(portion|serving|pr\.?\s*stk|per stk)/.test(t) ? "100g" : "serving";
     if (basis === "100g" && kcal != null && kcal > 950) kcal = null;
-    var d = { protein: pick(P), carbs: pick(C), fat: pick(F) };
+    var d = { protein: pick(P), carbs: pick(C), fat: pick(F) }, fit = null;
     /* when the calories are known, choose the readings that agree with them (protein 4, carbs 4, fat 9 kcal per g) */
     if (kcal != null && P.length && C.length && F.length) {
       var best = null;
-      P.forEach(function (p) { C.forEach(function (c) { F.forEach(function (f) {
-        var err = Math.abs(p.v * 4 + c.v * 4 + f.v * 9 - kcal) / Math.max(kcal, 20), sc = err + 0.04 * (p.pen + c.pen + f.pen);
-        if (!best || sc < best.sc) best = { sc: sc, err: err, p: p.v, c: c.v, f: f.v };
-      }); }); });
-      if (best && best.err < 0.15) { d.protein = best.p; d.carbs = best.c; d.fat = best.f; }
+      K.forEach(function (kv, ki) { P.forEach(function (p) { C.forEach(function (c) { F.forEach(function (f) {
+        var err = Math.abs(p.v * 4 + c.v * 4 + f.v * 9 - kv) / Math.max(kv, 20), sc = err + 0.04 * (p.pen + c.pen + f.pen + (ki ? 1 : 0));
+        if (!best || sc < best.sc) best = { sc: sc, err: err, k: kv, p: p.v, c: c.v, f: f.v };
+      }); }); }); });
+      if (best && best.err < 0.15) { kcal = best.k; d.protein = best.p; d.carbs = best.c; d.fat = best.f; fit = best.err; }
       /* calories far from what the three macros add up to: the kcal was misread (e.g. taken from the per-portion column) */
       else if (best && best.err > 0.25 && /portion|serving|per bar|pr\.?\s*stk|per pack|pr\. pakke/.test(t) && kcal < (best.p * 4 + best.c * 4 + best.f * 9) * 0.75) {
         var plain = d.protein * 4 + d.carbs * 4 + d.fat * 9;
         if (plain >= 10) kcal = Math.round(plain);
       }
     }
-    else if (kcal != null && (P.length + C.length + F.length) && !(P.length && C.length && F.length)) {
-      /* one macro unreadable: the others must not add up to more than the calories (e.g. "159" = 1,5 g fat, not 15 g) */
-      var opt = function (cs) { return cs.length ? cs : [{ v: null, pen: 0 }]; }, bestP = null;
+    else if (kcal != null && (P.length + C.length + F.length)) {
+      /* a macro unreadable: the others must not add up to more than the calories (e.g. "159" = 1,5 g fat, not 15 g) */
+      var opt = function (l) { return l.length ? l : [{ v: null, pen: 0 }]; }, bestP = null;
       opt(P).forEach(function (p) { opt(C).forEach(function (c) { opt(F).forEach(function (f) {
         var sum = (p.v || 0) * 4 + (c.v || 0) * 4 + (f.v || 0) * 9, pen = p.pen + c.pen + f.pen;
         if (sum > kcal * 1.08) return;
@@ -172,18 +229,33 @@
     if (kcal == null && d.protein != null && d.carbs != null && d.fat != null) kcal = Math.round(d.protein * 4 + d.carbs * 4 + d.fat * 9);
     d.kcal = kcal;
     var count = ["kcal", "protein", "carbs", "fat"].filter(function (k) { return d[k] != null; }).length;
-    return { found: count >= 2, basis: basis, kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat, product: null, note: null, _text: raw };
+    return { found: count >= 2, basis: basis, kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat, product: null, note: null, _fit: fit, _text: raw };
   }
+  function parse(raw) { return decide([collect(raw)], raw); }
 
+  function sure(d) { return d.kcal != null && d.protein != null && d.carbs != null && d.fat != null && d._fit != null && d._fit < 0.15; }
+  function readText(w, blob, pass) {
+    return prepare(blob, pass[0], pass[1]).then(function (c) {
+      return w.setParameters({ tessedit_pageseg_mode: pass[2] }).then(function () { return w.recognize(c); });
+    }).then(function (res) { return res && res.data ? res.data.text : ""; });
+  }
+  /* [image mode, speck size to remove, Tesseract page layout]: tried in this order until the numbers add up */
+  var PASSES = [[0, 0, "6"], [1, 40, "6"], [2, 40, "6"], [2, 40, "4"], [1, 40, "4"], [2, 90, "6"]];
+  /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
-    return Promise.all([getWorker(), prepare(blob)]).then(function (r) {
-      if (window.__mfPsm) return r[0].setParameters({ tessedit_pageseg_mode: window.__mfPsm }).then(function () { return r[0].recognize(r[1]); });
-      return r[0].recognize(r[1]);
-    }).then(function (res) {
-      var out = parse(res && res.data ? res.data.text : "");
-      if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
-      return out;
-    });
+    var w, got = [], texts = [];
+    function next(i) {
+      return readText(w, blob, PASSES[i]).then(function (txt) {
+        texts.push(txt); got.push(collect(txt));
+        var d = decide(got, texts.join("\n----\n")); d._passes = i + 1;
+        return sure(d) || i + 1 >= PASSES.length ? d : next(i + 1);
+      });
+    }
+    return getWorker().then(function (wk) { w = wk; return next(0); })
+      .then(function (out) {
+        if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
+        return out;
+      });
   };
   window.mfLabelParse = parse;   /* for tests */
 })();
