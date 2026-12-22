@@ -116,6 +116,28 @@
     });
   }
   function collection() {
+    /* n = at most this many documents; all() has no limit, so an account with more than 1000 saved items loads in full */
+    function reader(n) {
+      function q(u) { return n ? F.query(colRef(u), F.limit(n)) : F.query(colRef(u)); }
+      return {
+        get: function () {
+          return whenUser().then(function (u) { return F.getDocsFromServer(q(u)); })
+            .then(function (s) { return { docs: s.docs.map(decode) }; });
+        },
+        onSnapshot: function (cb, ecb) {
+          var stop = null, stopped = false;
+          whenUser().then(function (u) {
+            if (stopped) return;
+            stop = F.onSnapshot(q(u), function (s) {
+              /* a brand-new device has an empty offline copy: wait for the account instead of opening "empty" */
+              if (s.metadata.fromCache && s.empty) return;
+              cb({ docs: s.docs.map(decode) });
+            }, function (e) { if (ecb) ecb(e); });
+          });
+          return function () { stopped = true; if (stop) stop(); };
+        }
+      };
+    }
     return {
       doc: function (id) {
         return {
@@ -124,26 +146,8 @@
           delete: function () { return whenUser().then(function (u) { return withTimeout(F.deleteDoc(F.doc(colRef(u), id))); }); }
         };
       },
-      limit: function (n) {
-        return {
-          get: function () {
-            return whenUser().then(function (u) { return F.getDocsFromServer(F.query(colRef(u), F.limit(n))); })
-              .then(function (s) { return { docs: s.docs.map(decode) }; });
-          },
-          onSnapshot: function (cb, ecb) {
-            var stop = null, stopped = false;
-            whenUser().then(function (u) {
-              if (stopped) return;
-              stop = F.onSnapshot(F.query(colRef(u), F.limit(n)), function (s) {
-                /* a brand-new device has an empty offline copy: wait for the account instead of opening "empty" */
-                if (s.metadata.fromCache && s.empty) return;
-                cb({ docs: s.docs.map(decode) });
-              }, function (e) { if (ecb) ecb(e); });
-            });
-            return function () { stopped = true; if (stop) stop(); };
-          }
-        };
-      }
+      limit: function (n) { return reader(n); },
+      all: function () { return reader(0); }
     };
   }
 
