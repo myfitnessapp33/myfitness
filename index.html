@@ -948,7 +948,8 @@ tr:last-child td{border-bottom:0}
     for(var i=0;i<7;i++){
       var x=d.days&&d.days[i];if(!x||typeof x!=="object")continue;
       var o={w:null,f:[]};
-      if(x.w&&typeof x.w==="object"&&typeof x.w.p==="string"&&typeof x.w.d==="number"&&x.w.d>=0&&x.w.d<MAXDAYS)o.w={p:x.w.p.slice(0,60),d:Math.floor(x.w.d),n:typeof x.w.n==="string"?x.w.n.slice(0,60):""};
+      if(x.w&&typeof x.w==="object"&&x.w.r===1)o.w={r:1};
+      else if(x.w&&typeof x.w==="object"&&typeof x.w.p==="string"&&typeof x.w.d==="number"&&x.w.d>=0&&x.w.d<MAXDAYS)o.w={p:x.w.p.slice(0,60),d:Math.floor(x.w.d),n:typeof x.w.n==="string"?x.w.n.slice(0,60):""};
       (Array.isArray(x.f)?x.f:[]).slice(0,MAXWKFOOD).forEach(function(r){
         if(r&&typeof r==="object"&&(r.t==="m"||r.t==="f")&&typeof r.id==="string"&&r.id)o.f.push({t:r.t,id:r.id.slice(0,60),n:typeof r.n==="string"?r.n.slice(0,60):""});
         else o.f.push(null);
@@ -3135,7 +3136,7 @@ tr:last-child td{border-bottom:0}
   $("#wkNext").addEventListener("click",function(){wkGo(1)});
   $("#wkNow").addEventListener("click",function(){wkGo(0)});
   function wkWorkoutOpts(w){
-    var out=Tr('<option value="">Rest day / none</option>','<option value="">Hviledag / ingen</option>'),found=!w;
+    var out=Tr('<option value="">Rest day / none</option>','<option value="">Hviledag / ingen</option>')+'<option value="run"'+(w&&w.r?" selected":"")+'>'+Tr("Run","Løb")+'</option>',found=!w||!!w.r;
     function grp(label,pid,days){
       var o="";
       days.forEach(function(d,i){
@@ -3175,9 +3176,9 @@ tr:last-child td{border-bottom:0}
     var dis=state.loaded?"":" disabled",html="";
     for(var i=0;i<7;i++){
       var x=wkGet(i,wk),n=Math.max(MINWKFOOD,x.f.length),cnt=x.f.filter(function(r){return r}).length;
-      var wl=x.w?(x.w.n||Tr("Workout","Træning")):Tr("Rest","Hvile"),sum=wl+" \u00b7 "+cnt+(cnt===1?Tr(" food"," fødevare"):Tr(" foods"," fødevarer"));
+      var wl=x.w?(x.w.r?Tr("Run","Løb"):x.w.n||Tr("Workout","Træning")):Tr("Rest","Hvile"),sum=wl+" \u00b7 "+cnt+(cnt===1?Tr(" food"," fødevare"):Tr(" foods"," fødevarer"));
       html+='<details class="wkday'+(i===todayIdx?" wktoday":"")+'" data-day="'+i+'"'+(weekOpen[i]?" open":"")+'><summary>'+WKDAYS[i]+(i===todayIdx?Tr(" (today)"," (i dag)"):"")+' <span class="wksum">'+dl(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i))+" \u00b7 "+esc(sum)+'</span></summary><div class="wkbody">';
-      html+='<div class="f"><label for="wkW'+i+Tr('">Workout of the day</label><select id="wkW','">Dagens træning</label><select id="wkW')+i+'" data-wk="w" data-day="'+i+'"'+dis+'>'+wkWorkoutOpts(x.w)+'</select></div>';
+      html+='<div class="f"><label for="wkW'+i+Tr('">Activity of the day</label><select id="wkW','">Dagens aktivitet</label><select id="wkW')+i+'" data-wk="w" data-day="'+i+'"'+dis+'>'+wkWorkoutOpts(x.w)+'</select></div>';
       html+=Tr('<div class="f"><span class="lbl">Food choices</span>','<div class="f"><span class="lbl">Madvalg</span>');
       for(var k=0;k<n;k++){
         html+='<div class="wkrow" style="margin-top:'+(k?8:4)+Tr('px"><select aria-label="Food choice ','px"><select aria-label="Madvalg ')+(k+1)+'" data-wk="f" data-day="'+i+'" data-slot="'+k+'"'+dis+'>'+wkFoodOpts(x.f[k]||null)+'</select>';
@@ -3197,6 +3198,7 @@ tr:last-child td{border-bottom:0}
     if(kind==="w"){
       wkSet(i,function(x){
         if(!v){x.w=null;return}
+        if(v==="run"){x.w={r:1};return}   /* a planned run (Running tab) instead of a gym workout */
         var p=v.split("|"),pid=p[0],di=+p[1],days=pid?(planById(pid)||{days:[]}).days:state.program.days;
         x.w={p:pid,d:di,n:days[di]?wkDayName(days[di],di):(x.w&&x.w.n)||Tr("Workout","Træning")};
         if(pid){var pl=planById(pid);if(pl)x.w.n=pl.name+" \u00b7 "+x.w.n}
@@ -3398,7 +3400,9 @@ tr:last-child td{border-bottom:0}
     if(!state.loaded){c.hidden=true;return}
     var idx=(new Date().getDay()+6)%7,x=wkGet(idx),foods=x.f.filter(Boolean),td=ymd(new Date());
     var h=Tr('<h2>Today &middot; ','<h2>I dag &middot; ')+esc(WKDAYS[idx])+'</h2>';
-    if(x.w){
+    if(x.w&&x.w.r){
+      h+='<div class="trow"><b>'+Tr("Run","Løb")+'</b><small>'+Tr("A run is planned for today.","Der er planlagt et løb i dag.")+'</small><button class="btn primary" id="tcRun" type="button">'+Tr("Open Running","Åbn Løb")+'</button></div>';
+    }else if(x.w){
       var d=todayPlanDay(x.w),s=state.sessions[td],same=!!(d&&s&&s.exercises.length===d.exercises.length&&d.exercises.every(function(p,i){return s.exercises[i].name===p.name}));
       h+='<div class="trow"><b>'+esc(x.w.n||Tr("Workout","Træning"))+'</b>';
       if(d){h+='<small>'+d.exercises.length+(d.exercises.length===1?Tr(" exercise"," øvelse"):Tr(" exercises"," øvelser"))+'</small><button class="btn primary" id="tcWo" type="button">'+(todayWoArmed?Tr("Replace logged workout? Tap again","Erstat logget træning? Tryk igen"):same?Tr("Open workout","Åbn træning"):Tr("Load workout","Indlæs træning"))+'</button>'}
@@ -3418,6 +3422,7 @@ tr:last-child td{border-bottom:0}
   $("#todayCard").addEventListener("click",function(ev){
     var b=ev.target.closest("button");if(!b||!state.loaded)return;
     var idx=(new Date().getDay()+6)%7,x=wkGet(idx),td=ymd(new Date());
+    if(b.id==="tcRun"){openSection("run");return}
     if(b.id==="tcWo"){
       var d=todayPlanDay(x.w);if(!d)return;
       var s=state.sessions[td],same=!!(s&&s.exercises.length===d.exercises.length&&d.exercises.every(function(p,i){return s.exercises[i].name===p.name}));
