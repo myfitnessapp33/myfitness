@@ -10,6 +10,7 @@
 (function () {
   if (window.claude) return;
   var F = window.__fb;
+  var N = window.__mfNative || null;   /* only in the Android app (native.js): Google sign-in, rest timer, file saving */
   var DA = (function () { try { return localStorage.getItem("liftlog-lang-v1") === "da"; } catch (e) { return false; } })();
   function T(en, da) { return DA ? da : en; }
   if (!F) { console.error("fb.js missing: running without an account"); return; }
@@ -26,7 +27,7 @@
   var WRITE_TIMEOUT = 12000;
 
   var app = F.initializeApp(CFG);
-  var auth = F.getAuth(app);
+  var auth = N ? F.initializeAuth(app, { persistence: F.indexedDBLocalPersistence }) : F.getAuth(app);
   var fs;
   try {
     fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
@@ -69,6 +70,14 @@
   function signIn() {
     var b = gate && gate.querySelector("#mfSignIn");
     if (b) b.disabled = true;
+    if (N) {
+      N.signIn().then(function (idToken) { return F.signInWithCredential(auth, F.GoogleAuthProvider.credential(idToken)); }).catch(function (e) {
+        var m = String(e && (e.code || e.message) || "?");
+        if (/cancel/i.test(m)) { showGate(); return; }
+        showGate(T("Sign-in didn't work (", "Login virkede ikke (") + m + T("). Try again.", "). Prøv igen."));
+      }).then(function () { if (b) b.disabled = false; });
+      return;
+    }
     var provider = new F.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     F.signInWithPopup(auth, provider).catch(function (e) {
@@ -82,7 +91,7 @@
     }).then(function () { if (b) b.disabled = false; });
   }
 
-  F.getRedirectResult(auth).catch(function (e) { showGate(T("Sign-in didn't work. Try again.", "Login virkede ikke. Prøv igen.")); console.warn(e); });
+  if (!N) F.getRedirectResult(auth).catch(function (e) { showGate(T("Sign-in didn't work. Try again.", "Login virkede ikke. Prøv igen.")); console.warn(e); });
   F.onAuthStateChanged(auth, function (u) {
     if (!u) { if (!user) showGate(); return; }
     if (user && user.uid !== u.uid) { location.reload(); return; }
@@ -168,6 +177,7 @@
 
   /* ---------- downloads (Export my data) ---------- */
   function save(o) {
+    if (N) return Promise.resolve(o.data instanceof Blob ? o.data.text() : String(o.data)).then(function (t) { return N.saveFile(o.filename || "my-fitness-backup.json", t); });
     return new Promise(function (res, rej) {
       try {
         var blob = o.data instanceof Blob ? o.data : new Blob([String(o.data)], { type: "application/json" });
@@ -184,6 +194,7 @@
     user: { id: function () { return whenUser().then(function (u) { return u.uid; }); } },
     db: { collection: collection },
     downloads: { save: save },
+    rest: N ? N.rest : null,   /* rest timer: Android buzzes with the screen off */
     sample: labelScan()     /* Scan label: read on the phone (label-ocr.js), no AI key needed */
   };
   window.claude = { use: function (k) { return Promise.resolve(services[k] || null); } };
@@ -222,7 +233,7 @@
       var n = unsynced(), b = this;
       armed(b, n ? T("Unsynced changes will be lost. Tap again", "Ikke-synkroniserede ændringer går tabt. Tryk igen") : T("Tap again to sign out", "Tryk igen for at logge ud"), function () {
         b.disabled = true; say(T("Signing out…", "Logger ud…"));
-        F.signOut(auth).then(wipeDevice).then(function () { location.reload(); });
+        F.signOut(auth).then(function () { return N && N.signOut(); }).then(wipeDevice).then(function () { location.reload(); });
       });
     });
     p.querySelector("#mfDelete").addEventListener("click", function () {
@@ -238,6 +249,7 @@
           }, Promise.resolve());
         }).then(function () {
           return F.deleteUser(u).catch(function (e) {
+            if (N && e && e.code === "auth/requires-recent-login") return N.signIn().then(function (idToken) { return F.reauthenticateWithCredential(u, F.GoogleAuthProvider.credential(idToken)); }).then(function () { return F.deleteUser(u); });
             if (e && e.code === "auth/requires-recent-login") return F.reauthenticateWithPopup(u, new F.GoogleAuthProvider()).then(function () { return F.deleteUser(u); });
             throw e;
           });

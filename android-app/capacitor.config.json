@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.myfitnessapp33.app",
+  "appName": "My Fitness",
+  "webDir": "www",
+  "server": { "hostname": "myfitnessapp33.github.io", "androidScheme": "https" },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] },
+    "LocalNotifications": { "smallIcon": "ic_stat_rest", "iconColor": "#1e4ed8" }
+  }
+}

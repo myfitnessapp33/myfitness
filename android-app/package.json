@@ -1,0 +1,24 @@
+{
+  "name": "my-fitness-android",
+  "version": "0.1.0",
+  "description": "Android shell for My Fitness",
+  "scripts": {
+    "www": "esbuild src/fb-entry.js --bundle --format=iife --minify --target=es2020 --outfile=dist/fb.js && esbuild src/native.js --bundle --format=iife --minify --target=es2020 --outfile=dist/native.js && python3 tools/build_www.py",
+    "sync": "npm run www && cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1"
+  },
+  "private": true
+}
