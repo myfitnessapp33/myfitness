@@ -30,7 +30,9 @@ with sync_playwright() as pw:
         p=c.new_page();e=[];p.on("pageerror",lambda x:e.append(str(x)));p.on("console",lambda m:m.type=="error" and "accounts.google" not in m.text and e.append(m.text));p.goto(URL)
         p.wait_for_selector("#mfSignIn",state="visible");p.evaluate("window.__cancel=1");p.click("#mfSignIn");p.wait_for_timeout(400)
         ck(lang+" cancelled sign-in: back to the button, no error text",p.is_enabled("#mfSignIn") and p.is_hidden("#mfGateMsg"))
-        p.evaluate("window.__cancel=0");p.click("#mfSignIn");p.wait_for_timeout(1000);wait_ready(p);ck(lang+" signs in with Android's Google account picker",p.is_hidden("#mfGate"))
+        p.evaluate("window.__cancel=0");p.click("#mfSignIn");p.wait_for_timeout(1000);wait_ready(p)
+        if p.evaluate("document.getElementById('lvDlg').open"):p.click("#lvClose");p.wait_for_timeout(300)   # a new account gets the welcome question
+        ck(lang+" signs in with Android's Google account picker",p.is_hidden("#mfGate"))
         open_tab(p,"log");note=p.inner_text("#restBox");ck(lang+" timer says it works with the screen off",("screen off" in note) or ("slukket" in note),note)
         p.select_option("#restLen","30");p.click("#restGo");p.wait_for_timeout(300);k=p.evaluate("__calls").copy();ck(lang+" Start plans the buzz for 30 s",k[-1][0]=="start" and 29000<k[-1][1]<=30000,k)
         p.click("#restMore");k=p.evaluate("__calls");ck(lang+" +30 s moves it",58000<k[-1][1]<=60000,k)
