@@ -102,6 +102,18 @@ html{background:var(--bg)}
 .gacap{margin:0;min-height:2.6em;font-weight:600;line-height:1.3}
 .gagrip{display:flex;align-items:center;gap:10px;font-size:14px}
 .gagrip svg{flex:none;width:112px;height:72px;border-radius:8px;background:#fff}
+/* make one for me */
+.pgcard.gnmake{border:2px solid var(--accent)}
+.gnlv{display:flex;flex-direction:column;gap:8px}
+.gnlv .pgcard{padding:10px 14px}
+.gnlv .pgcard[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.setplace .btn:disabled{opacity:.45}
+.setplace.gn4{grid-template-columns:repeat(4,1fr)}
+.gnweek{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.gnweek span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+.gnweek .on{border-color:var(--accent);color:var(--accent);font-weight:600}
+#pgBody .chip{min-height:44px}
+#pgBody .chip:disabled{opacity:.45}
 /* choose a program */
 #pgDlg{width:min(calc(100% - 16px),560px)}
 #lvBody{padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
@@ -4055,14 +4067,220 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   try{var pgP0=localStorage.getItem(PGKEY);if(pgP0==="gym"||pgP0==="home")pgPlace=pgP0}catch(e){}
   function pgDays(p,w){return (w||pgPlace)==="home"?p.hd:p.d}
   function pgNeeds(p){return pgPlace==="home"?p.heq:p.eq}
-  function pgUse(n){return pgPlace==="home"&&PGEQ[n]?pgT(PGEQ[n]):""}
+  function pgUse(n){
+    if(pgPlace!=="home")return "";if(PGEQ[n])return pgT(PGEQ[n]);
+    return (HOMEX[n]||"").split("").map(function(c){return GEAR.filter(function(g){return g[0]===c}).map(function(g){return Tr(g[1],g[2]).toLowerCase()})[0]}).filter(Boolean).join(Tr(" and "," og "));
+  }
   function pgWhere(){
     return '<div class="pgwhere" role="group" aria-label="'+Tr("Where do you train?","Hvor træner du?")+'">'+[["gym","At the gym","I fitnesscenteret"],["home","At home","Hjemme"]].map(function(x){
       return '<button class="btn" type="button" data-pgw="'+x[0]+'" aria-pressed="'+(pgPlace===x[0])+'">'+Tr(x[1],x[2])+"</button>"}).join("")+"</div>";
   }
+  /* ---------- "Make one for me": a program from five answers ----------
+     Fixed rules, no AI. gnMake(answers) returns an ordinary program object (like PROGS), so showing, swapping and starting are shared.
+     GNP: movement -> [name, gym ranks, home ranks]; the three digits are for new / some experience / experienced, 1 = first choice, 0 = never.
+     At home HOMEX decides what the equipment allows. Every name must be in LIB, GUIDE and (for home) HOMEX. */
+  var GNP={
+    squat:[["Back Squat","011","011"],["Front Squat","003","003"],["Leg Press","122","000"],["Goblet Squat","233","122"],["Bodyweight Squat","000","244"]],
+    hinge:[["Deadlift","001","001"],["Romanian Deadlift","012","012"],["Dumbbell Romanian Deadlift","123","123"],["Hip Thrust","034","034"],["Glute Bridge","200","245"]],
+    lunge:[["Bulgarian Split Squat","011","011"],["Walking Lunge","022","033"],["Reverse Lunge","133","122"],["Step-up","244","244"]],
+    hpush:[["Barbell Bench Press","011","011"],["Dumbbell Bench Press","122","122"],["Incline Dumbbell Press","233","233"],["Machine Chest Press","344","000"],["Incline Barbell Bench Press","004","004"],["Dumbbell Floor Press","000","344"],["Push-up","055","045"],["Incline Push-up","000","460"],["Knee Push-up","000","500"]],
+    vpush:[["Overhead Press","011","011"],["Dumbbell Shoulder Press","122","122"],["Machine Shoulder Press","244","000"],["Arnold Press","033","033"],["Pike Push-up","000","044"]],
+    hpull:[["Barbell Row","011","011"],["Seated Cable Row","122","000"],["One-Arm Dumbbell Row","233","122"],["Band Row","000","233"]],
+    vpull:[["Pull-up","041","021"],["Lat Pulldown","112","000"],["Lat Pulldown - Close Grip","223","000"],["Lat Pulldown - Neutral Grip","334","000"],["Chin-up","052","032"],["Band Pulldown","000","113"]],
+    chest:[["Cable Fly","111","000"],["Dumbbell Fly","222","111"]],
+    side:[["Dumbbell Lateral Raise","111","111"],["Cable Lateral Raise","222","000"]],
+    rear:[["Face Pull","111","000"],["Rear Delt Fly","222","111"]],
+    biceps:[["Dumbbell Curl","122","111"],["Cable Curl","233","000"],["Hammer Curl","344","222"],["Incline Dumbbell Curl","011","033"],["Barbell Curl","055","044"]],
+    triceps:[["Triceps Pushdown","111","000"],["Overhead Triceps Extension","222","211"],["Skull Crusher","033","033"],["Triceps Kickback","344","122"],["Close-Grip Bench Press","005","004"]],
+    ham:[["Leg Curl","111","000"],["Lying Leg Curl","222","000"]],
+    quad:[["Leg Extension","111","000"]],
+    glute:[["Hip Thrust","211","011"],["Glute Bridge","122","122"]],
+    calf:[["Calf Raise","111","111"]],
+    core:[["Plank","130","120"],["Dead Bug","240","130"],["Cable Crunch","311","000"],["Lying Leg Raise","022","011"],["Side Plank","454","243"],["Crunch","565","362"],["Hanging Leg Raise","003","004"],["Weighted Plank","006","005"],["Bird Dog","600","400"]]};
+  /* heavy barbell lifts: longer rest, fewer reps, only so many a day */
+  var GNBIG=["Back Squat","Front Squat","Deadlift","Romanian Deadlift","Barbell Bench Press","Incline Barbell Bench Press","Overhead Press","Barbell Row","Close-Grip Bench Press"];
+  var GNSIDED=["Bulgarian Split Squat","Walking Lunge","Reverse Lunge","Step-up","One-Arm Dumbbell Row","Side Plank"];
+  /* near-twins: only one of each kind a day */
+  var GNKIND=(function(){var o={};[["flat","Barbell Bench Press","Dumbbell Bench Press","Machine Chest Press","Dumbbell Floor Press","Push-up","Incline Push-up","Knee Push-up"],["incline","Incline Dumbbell Press","Incline Barbell Bench Press"],["dead","Deadlift","Romanian Deadlift","Dumbbell Romanian Deadlift"],["thrust","Hip Thrust","Glute Bridge"],["curl","Dumbbell Curl","Cable Curl","Barbell Curl","Incline Dumbbell Curl"],["push","Triceps Pushdown","Triceps Kickback","Close-Grip Bench Press"],["over","Overhead Triceps Extension","Skull Crusher"],["plank","Plank","Weighted Plank"],["crunch","Cable Crunch","Crunch"],["raise","Lying Leg Raise","Hanging Leg Raise"],["bug","Dead Bug","Bird Dog"]].forEach(function(l){l.slice(1).forEach(function(n){o[n]=l[0]})});return o})();
+  function gnKind(e){return GNKIND[e.n]||(e.n==="Hammer Curl"||e.n==="Side Plank"?e.n:e.k)}
+  var GNCOMP=["squat","hinge","lunge","hpush","vpush","hpull","vpull"],GNLOW=["squat","hinge","lunge","ham","quad","glute","calf","core"],GNUP=["hpush","vpush","hpull","vpull","chest","side","rear","biceps","triceps","core"],GNPUSH=["hpush","vpush","chest","side","triceps","core"],GNPULL=["hpull","vpull","rear","biceps","core"];
+  var GNG={chest:["chestUpper","chestLower"],back:["lats","midBack"],shoulders:["deltFront","deltSide","deltRear"],biceps:["biceps","brachialis"],triceps:["tricepsLat","tricepsLong"],quads:["quads"],hams:["hamstrings"],glutes:["glutes"],calves:["calves"],core:["abs","obliques"]};
+  var GNNAME={chest:["Chest","Bryst"],back:["Back","Ryg"],shoulders:["Shoulders","Skuldre"],biceps:["Biceps","Biceps"],triceps:["Triceps","Triceps"],quads:["Quads","Forlår"],hams:["Hamstrings","Baglår"],glutes:["Glutes","Balder"],calves:["Calves","Lægge"],core:["Core","Core"]};
+  /* what a normal week aims for, in sets; a ticked muscle aims for GNMORE instead */
+  var GNAIM={chest:8,back:10,shoulders:6,biceps:5,triceps:5,quads:8,hams:6,glutes:6,calves:3,core:4},GNMORE=[12,14,16],GNLV=[.8,1,1.15];
+  var GNF=[["chest","Chest","Bryst",["chest"]],["back","Back","Ryg",["back"]],["shoulders","Shoulders","Skuldre",["shoulders"]],["arms","Arms","Arme",["biceps","triceps"]],["legs","Legs","Ben",["quads","hams","calves"]],["glutes","Glutes","Balder",["glutes"]],["core","Core","Core",["core"]]];
+  var gn={lv:null,days:null,min:null,foc:[],gear:null,seed:0,prog:null};
+
+  function gnCredit(n){   /* sets each muscle group gets from one set: 1 as the main muscle, a half as a helper (shoulders a quarter: each press or row only helps one of their three parts) */
+    var m=GUIDE[n].m,o={};
+    Object.keys(GNG).forEach(function(g){var v=0;GNG[g].forEach(function(k){v=Math.max(v,m[k]===3?1:m[k]===2?.5:0)});if(g==="shoulders"&&v===.5)v=.25;if(v)o[g]=v});return o;
+  }
+  function gnOne(a){
+    var home=a.place==="home",lv=a.lv,focus={},rnd=a.seed*7919+13;
+    a.foc.forEach(function(f){GNF.forEach(function(x){if(x[0]===f)x[3].forEach(function(g){focus[g]=1})})});
+    function rand(){rnd=(rnd*1103515245+12345)%2147483648;return rnd/2147483648}
+    function can(e){return +e[home?2:1].charAt(lv)>0&&(!home||HOMEX[e[0]].split("").every(function(c){return a.gear.indexOf(c)>=0}))}
+    function removed(n){return GROUPS.some(function(g){return state.hidden.indexOf(g+"|"+n)>=0})}
+    /* the exercises of a movement, best first; ones the user removed from the list only when nothing else is left */
+    var pool={},left=[];Object.keys(GNP).forEach(function(k){
+      var l=GNP[k].filter(can),keep=l.filter(function(e){return !removed(e[0])});if(keep.length){l.forEach(function(e){if(keep.indexOf(e)<0&&left.indexOf(e[0])<0)left.push(e[0])});l=keep}
+      pool[k]=l.map(function(e){return {n:e[0],k:k,r:+e[home?2:1].charAt(lv)+(a.seed?rand()*2.6:0),big:GNBIG.indexOf(e[0])>=0,c:gnCredit(e[0])}}).sort(function(x,y){return x.r-y.r});
+    });
+    var maxBig=lv===0?0:a.min<=30?1:a.min<=45?2:3,maxEx=a.min<=30?5:a.min<=45?7:Math.min(a.min<=60?8:a.min<=90?9:10,a.days===5?7:a.days===4?8:10),long=a.min>60&&lv>0,
+      /* longer workouts = more sets, up to a point: little more for someone new, and 5 days spread the work out instead of adding to it */
+      wide=a.min<=60?1:lv===0||a.days===5?1.1:a.min<=90?1.25:1.4,used={},kinds={},week={},days;
+    Object.keys(GNG).forEach(function(g){week[g]=0});
+    function aim(g){return focus[g]?Math.min(18,(g==="calves"?8:GNMORE[lv])*wide):GNAIM[g]*GNLV[lv]*wide}
+    function hits(e){return Object.keys(e.c).some(function(g){return e.c[g]===1&&focus[g]})}
+    /* minutes for one set with its rest: 3 min rest after a heavy barbell set, 1½-2 after the others, as the tip on the page says */
+    function setCost(e){return (isTimed(e.n)?1.6:e.big?3.7:GNCOMP.indexOf(e.k)>=0?2.4:2.1)+(GNSIDED.indexOf(e.n)>=0?.6:0)}
+    function time(d){return d.ex.reduce(function(t,x){return t+1+x.sets*setCost(x.e)},3+(d.ex.some(function(x){return x.e.big})?1:0))}
+    function clash(d,e){   /* spare the lower back: a deadlift stands alone, and no row from the floor after a hinge */
+      var h=function(n){return d.ex.some(function(x){return x.e.n===n})},heavy=["Back Squat","Front Squat","Romanian Deadlift","Barbell Row","Dumbbell Romanian Deadlift"];
+      if(e.n==="Deadlift")return heavy.some(h);if(heavy.indexOf(e.n)>=0&&h("Deadlift"))return true;
+      return e.n==="Barbell Row"&&(h("Romanian Deadlift")||h("Dumbbell Romanian Deadlift"))||/Romanian/.test(e.n)&&h("Barbell Row");
+    }
+    function free(d,e){return !d.ex.some(function(x){return gnKind(x.e)===gnKind(e)})&&!clash(d,e)&&(!e.big||d.ex.filter(function(x){return x.e.big}).length<maxBig)}
+    function put(d,e,sets){d.ex.push({e:e,sets:sets});used[e.n]=(used[e.n]||0)+1;kinds[gnKind(e)]=(kinds[gnKind(e)]||0)+1;Object.keys(e.c).forEach(function(g){week[g]+=sets*e.c[g]})}
+    function pick(d,k){return pool[k].filter(function(e){return free(d,e)}).sort(function(x,y){return (used[x.n]||0)-(used[y.n]||0)||(kinds[gnKind(x)]||0)-(kinds[gnKind(y)]||0)||x.r-y.r})[0]}
+    function baseSets(e){return e.big||hits(e)||a.min>30?3:2}
+    var ELSE={hpull:["vpull"],vpull:["hpull"],vpush:["hpush"],ham:["hinge","glute"],lunge:["squat"]};
+    var has=function(l){return l.filter(function(k){return pool[k].length}).length},noPull=!pool.hpull.length&&!pool.vpull.length;
+    var B={2:[["A",0,["squat","hpush","hpull"]],["B",0,["hinge","hpush","vpull"]]],
+      3:[["A",0,["squat","hpush","hpull"]],["B",0,["hinge","vpush","vpull"]],["C",0,["lunge","hpush","hpull"]]],
+      4:noPull?[["A",0,["squat","hpush"]],["B",0,["hinge","vpush"]],["C",0,["lunge","hpush"]],["D",0,["glute","core","vpush"]]]:[["A",GNUP,["hpush","hpull"]],["A",GNLOW,["squat","ham"]],["B",GNUP,["vpush","vpull","hpush"]],["B",GNLOW,["hinge","lunge"]]],
+      /* 5 days: push, pull, legs, upper, lower; with too little equipment for a push or a pull day, full body */
+      5:has(["hpull","vpull","rear","biceps"])<2||has(["hpush","vpush","chest","side","triceps"])<2?[["A",0,["squat","hpush"].concat(noPull?["core"]:["hpull"])],["B",0,["hinge","vpush"]],["C",0,["lunge","hpush"].concat(noPull?[]:["hpull"])],["D",0,["glute","core","vpush"]],["E",0,["squat","hpush"].concat(noPull?["core"]:["hpull"])]]:
+        [["",GNPUSH,["hpush","vpush","triceps"]],["",GNPULL,["vpull","hpull","biceps"]],["",GNLOW,["squat","ham"],["Legs","Ben"]],["",GNUP,["hpush","hpull","vpush","vpull"]],["",GNLOW,["hinge","lunge"]]]}[a.days];
+    days=B.map(function(b){return {l:b[0],only:b[1],base:b[2],name:b[3],ex:[]}});
+    days.forEach(function(d){d.base.forEach(function(k){
+      var l=[k].concat(ELSE[k]||[]),e=l.reduce(function(f,q){return f||pick(d,q)},null);
+      if(!e&&(k==="hpull"||k==="vpull")){var m=maxBig;maxBig=9;e=pick(d,"hpull");maxBig=lv?m:0}   /* only a barbell: the row matters more than the limit on heavy lifts */if(e)put(d,e,baseSets(e));
+    })});
+    /* a short workout with heavy or one-sided exercises: fewer sets until it fits, with room for at least three exercises */
+    days.forEach(function(d){var x;while(time(d)+5.4*Math.max(0,3-d.ex.length)>a.min+1&&(x=d.ex.filter(function(y){return y.sets>2}).sort(function(p,q){return hits(p.e)-hits(q.e)||setCost(q.e)-setCost(p.e)})[0])){x.sets--;Object.keys(x.e.c).forEach(function(g){week[g]-=x.e.c[g]})}});
+    /* fill what time is left, one exercise per day in turn (5 days: always the shortest day first, so Upper does not collect what fits on Push or Pull), with what the week lacks most (ticked muscles count three times) */
+    var more=true;while(more){more=false;(a.days===5?days.slice().sort(function(p,q){return p.ex.length-q.ex.length}):days).forEach(function(d){
+      if(d.ex.length>=maxEx||more&&a.days===5)return;var best=null,top=0;
+      Object.keys(pool).forEach(function(k){
+        if(d.only&&d.only.indexOf(k)<0)return;
+        var same=d.ex.filter(function(x){return x.e.k===k}).length;
+        pool[k].forEach(function(e){
+          if(!free(d,e)||same&&!((hits(e)||k==="core"&&focus.core)&&same<2))return;
+          var iso=GNCOMP.indexOf(k)<0,sets=iso&&(lv===0||a.min<=30)?2:baseSets(e),sc=0;
+          if(time(d)+1+sets*setCost(e)>a.min+1)return;
+          Object.keys(e.c).forEach(function(g){
+            var miss=Math.min(sets*e.c[g],Math.max(0,aim(g)-week[g]));sc+=miss/sets*(focus[g]?3:1)*(.4+Math.max(0,aim(g)-week[g])/aim(g));
+            var today=d.ex.reduce(function(t,x){return t+(x.e.c[g]===1?x.sets:0)},0);
+            if(e.c[g]===1&&today+sets>(focus[g]?10:long?9:6)||week[g]+sets*e.c[g]>20)sc-=9;
+          });
+          if(focus.shoulders&&k==="side")sc*=1.6;
+          sc=sc/setCost(e)*(1-.08*e.r)*(used[e.n]?.6:1);
+          if(sc>top+1e-9){top=sc;best=[e,sets]}
+        });
+      });
+      if(best){put(d,best[0],best[1]);more=true}
+    })}
+    /* time still left: another set, ticked muscles first */
+    [true,false].forEach(function(f){days.forEach(function(d){d.ex.forEach(function(x){
+      if(Object.keys(x.e.c).some(function(g){return week[g]+x.e.c[g]>20}))return;
+      if(hits(x.e)!==f||x.sets>=(f&&lv>0||long?4:3)||isTimed(x.e.n)&&x.sets>=3||time(d)+setCost(x.e)>a.min+1)return;
+      if(Object.keys(x.e.c).some(function(g){return x.e.c[g]===1&&(week[g]+1>(aim(g)+(focus[g]?2:3))||!f&&week[g]>=aim(g))}))return;
+      x.sets++;Object.keys(x.e.c).forEach(function(g){week[g]+=x.e.c[g]});
+    })})});
+    function rep(e){
+      if(isTimed(e.n))return ["20-30","30-45","45-60"][lv];
+      if(e.n==="Deadlift")return "4-6";if(e.big||e.n==="Pull-up"||e.n==="Chin-up"||e.n==="Pike Push-up")return "6-8";
+      if(/^Band|Glute Bridge|Bodyweight Squat|Calf|Lateral Raise|Face Pull|Rear Delt|Fly/.test(e.n))return "12-15";
+      if(/Push-up/.test(e.n))return lv?"10-12":"8-10";
+      return GNCOMP.indexOf(e.k)>=0?(lv?"8-10":"10-12"):e.k==="core"||lv?"10-12":"12-15";
+    }
+    function ord(x){return x.e.k==="core"?3:x.e.big?0:GNCOMP.indexOf(x.e.k)>=0?1:2}
+    var out=days.map(function(d,i){
+      var l=d.ex.map(function(x,j){return {x:x,o:ord(x),f:hits(x.e)?0:1,j:j}}).sort(function(p,q){return p.o-q.o||p.f-q.f||p.j-q.j}).map(function(p){return p.x});
+      var names=l.map(function(x){return x.e.n});
+      var nm=function(en,da){return [(en+" "+d.l).trim(),(da+" "+d.l).trim()]};
+      return [d.name||(d.only===GNPUSH?["Push","Push"]:d.only===GNPULL?["Pull","Pull"]:d.only===GNUP?nm("Upper","Overkrop"):d.only===GNLOW?nm("Lower","Underkrop"):nm("Full Body","Helkrop")),l.map(function(x){
+        /* the swap: the same movement with something else; names never twice in a day */
+        var s=pool[x.e.k].filter(function(e){return names.indexOf(e.n)<0&&!(clash({ex:l.filter(function(y){return y!==x})},e))&&!(e.big&&!x.e.big)})[0]||null;
+        if(s)names.push(s.n);
+        return [x.e.n,x.sets,rep(x.e),s?s.n:null].concat(s&&rep(s)!==rep(x.e)?[rep(s)]:[]);
+      })];
+    });
+    var longest=Math.max.apply(null,days.map(time)),t=Math.max(15,Math.round(longest/5)*5),none=Object.keys(focus).filter(function(g){return !days.some(function(d){return d.ex.some(function(x){return x.e.c[g]===1})})});
+    return {id:"gen",gen:true,d:home?null:out,hd:home?out:null,week:week,focus:focus,none:none,left:left,back:days.some(function(d){return d.ex.some(function(x){return x.e.c.back===1})}),mins:days.map(time),t:t};
+  }
+  /* A tick must give more than no tick: compare with the same answers without ticks, and try a few variations if it does not.
+     p.tight = still not for every tick, or far from the aim (short weeks with many ticks); the page says so. */
+  function gnMake(a){
+    var p=gnOne(a);if(!a.foc.length)return p;
+    var b=gnOne(Object.assign({},a,{foc:[]})),ticks=GNF.filter(function(f){return a.foc.indexOf(f[0])>=0});
+    function sum(w,f){return f[3].reduce(function(t,g){return t+w[g]},0)}
+    function good(q){return ticks.filter(function(f){return sum(q.week,f)>sum(b.week,f)+.01}).length}
+    var best=p,n=good(p);
+    for(var i=1;i<=8&&n<ticks.length;i++){var q=gnOne(Object.assign({},a,{seed:a.seed+1000*i})),m=good(q);if(m>n){n=m;best=q}}
+    best.tight=n<ticks.length||ticks.some(function(f){return sum(best.week,f)<.7*f[3].reduce(function(t,g){return t+(g==="calves"?6:GNMORE[a.lv])},0)});
+    return best;
+  }
+  /* the answers -> a program with its texts, ready for pgDetail */
+  function gnBuild(){
+    var a={place:pgPlace,lv:gn.lv,days:gn.days,min:gn.min,foc:gn.foc,gear:gn.gear,seed:gn.seed},p=gnMake(a);
+    var fn=function(i){return GNF.filter(function(x){return gn.foc.indexOf(x[0])>=0}).map(function(x){return x[i]})};
+    p.name=["My program"+(gn.foc.length?": "+fn(1).join(", "):""),"Mit program"+(gn.foc.length?": "+fn(2).join(", "):"")];
+    p.days=[gn.days+" days a week",gn.days+" dage om ugen"];p.time=["about "+p.t+" min","ca. "+p.t+" min."];
+    p.txt=gn.foc.length?["The whole body is trained, with extra work for what you ticked.","Hele kroppen trænes med ekstra arbejde til det, du satte flueben ved."]:["A balanced program for the whole body.","Et balanceret program for hele kroppen."];
+    var used=[];(p.d||p.hd).forEach(function(d){d[1].forEach(function(x){(pgPlace==="home"?HOMEX[x[0]]:"").split("").forEach(function(c){if(c&&used.indexOf(c)<0)used.push(c)})})});
+    var gear=GEAR.filter(function(g){return used.indexOf(g[0])>=0});
+    p.eq=["A gym with the usual basic equipment","Et fitnesscenter med almindeligt basisudstyr"];
+    p.heq=gear.length?[gear.map(function(g){return g[1].toLowerCase()}).join(", "),gear.map(function(g){return g[2].toLowerCase()}).join(", ")]:["No equipment","Intet udstyr"];
+    p.care=["Injured, pregnant, recently given birth or have a health condition? Ask your doctor or physiotherapist first. The app can't take that into account.","Skadet, gravid, født for nylig eller har du en sygdom? Spørg din læge eller fysioterapeut først. Appen kan ikke tage højde for det."];
+    /* clearly shorter than the time chosen: say why instead of filling it up */
+    p.spare=p.t<=gn.min-15;
+    p.tips=[gn.days===5?["For example Monday, Tuesday, Wednesday, Friday and Saturday.","For eksempel mandag, tirsdag, onsdag, fredag og lørdag."]:gn.days===4?["For example Monday, Tuesday, Thursday and Friday.","For eksempel mandag, tirsdag, torsdag og fredag."]:["Keep at least one rest day between workouts.","Hold mindst én hviledag mellem træningerne."],
+      gn.lv===0?["Start light. The last reps should feel hard, but you could still do 2–3 more.","Start let. De sidste gentagelser skal føles hårde, men du skal kunne tage 2–3 mere."]:["Rest about 3 minutes on the heavy barbell lifts and 1½–2 minutes on the rest. Stop the heavy ones with 1–2 reps left in the tank.","Hold ca. 3 minutters pause ved de tunge løft med vægtstang og 1½–2 minutter ved resten. Stop de tunge løft, mens du stadig kan tage 1–2 gentagelser mere."]];
+    if(gn.days===5)p.tips.splice(1,0,["Five days is a lot, even with years of training. Take an extra rest day, or change to four days, when you feel worn out.","Fem dage er meget, selv med mange års træning. Tag en ekstra hviledag, eller skift til fire dage, når du føler dig slidt."]);
+    return p;
+  }
+  function gnSame(p,q){return JSON.stringify(p.d||p.hd)===JSON.stringify(q.d||q.hd)}
+  function gnWeek(p){   /* the sets each muscle gets, ticked ones first */
+    var g=Object.keys(GNG).sort(function(x,y){return (p.focus[y]||0)-(p.focus[x]||0)});
+    return '<h3 class="gk">'+Tr("Sets a week","Sæt om ugen")+'</h3><p class="gnweek">'+g.map(function(k){return '<span'+(p.focus[k]?' class="on"':"")+">"+esc(pgT(GNNAME[k]))+" <b>"+fmt(Math.round(p.week[k]))+"</b></span>"}).join("")+"</p>"+
+      (p.none.length?'<p class="pgcare">'+Tr("Your equipment has nothing that trains this directly: ","Dit udstyr har intet, der træner dette direkte: ")+esc(p.none.map(function(k){return pgT(GNNAME[k]).toLowerCase()}).join(", "))+".</p>":"")+
+      (p.spare?'<p class="note">'+Tr("This takes less time than you chose, because more would not help you much. Use what is left for a good warm-up and longer rests.","Det tager kortere tid, end du valgte, fordi mere ikke ville hjælpe dig ret meget. Brug resten på god opvarmning og længere pauser.")+"</p>":"")+
+      (!p.none.length&&p.tight&&!p.spare?'<p class="note">'+Tr("There wasn't room for as much extra as you may want. More days or longer workouts give more.","Der var ikke plads til så meget ekstra, som du måske vil have. Flere dage eller længere træninger giver mere.")+"</p>":"")+
+      (p.left.length?'<p class="note">'+Tr("Left out because you removed them from your exercise list: ","Udeladt, fordi du har fjernet dem fra din øvelsesliste: ")+esc(p.left.join(", "))+". "+Tr("To get one back, add it again under Add your own exercise in Create Workout.","Vil du have en tilbage, så tilføj den igen under Tilføj din egen øvelse i Opret træning.")+"</p>":"")+
+      (!p.back?'<p class="pgcare">'+Tr("Nothing here trains your back: your equipment has no back exercise for your level. A resistance band is enough to fix that.","Intet her træner ryggen: Dit udstyr har ingen rygøvelse til dit niveau. En træningselastik er nok til at løse det.")+"</p>":"");
+  }
+  function gnBtns(key,list,on){return list.map(function(x){return '<button class="btn" type="button" data-gn="'+key+'" data-v="'+x[0]+'" aria-pressed="'+on(x[0])+'">'+Tr(x[1],x[2])+"</button>"}).join("")}
+  function gnForm(){
+    var q=function(n,en,da){return '<h3 class="gk">'+n+". "+Tr(en,da)+"</h3>"},is=function(k){return function(v){return gn[k]===v}};
+    var lack=[];if(!pgPlace)lack.push("1");if(gn.lv===null)lack.push("2");if(!gn.days)lack.push("3");if(!gn.min)lack.push("4");
+    return '<div><button class="btn" type="button" data-pgback="1">← '+Tr("All programs","Alle programmer")+'</button></div><p class="gp">'+Tr("Answer five questions, and the app puts a program together for you.","Svar på fem spørgsmål, så sammensætter appen et program til dig.")+"</p>"+
+      q(1,"Where do you train?","Hvor træner du?")+pgWhere()+
+      (pgPlace==="home"?'<p class="note" style="margin:0">'+Tr("What do you have? Leave all off for bodyweight only.","Hvad har du? Lad alt være slået fra, hvis du kun bruger kropsvægt.")+'</p><div class="chips">'+GEAR.map(function(g){return '<button class="chip" type="button" data-gn="gear" data-v="'+g[0]+'" aria-pressed="'+(gn.gear.indexOf(g[0])>=0)+'">'+Tr(g[1],g[2])+"</button>"}).join("")+"</div>":"")+
+      q(2,"How experienced are you?","Hvor erfaren er du?")+'<div class="gnlv">'+[["New to training","Ny med træning","Simple, easy-to-learn exercises, no heavy barbell lifts","Enkle øvelser, der er lette at lære, ingen tunge løft med vægtstang"],["Some experience","Lidt erfaring","Adds barbell lifts such as squat, bench press and row","Tilføjer løft med vægtstang som squat, bænkpres og row"],["Experienced","Erfaren","Adds the deadlift and more weekly sets","Tilføjer dødløft og flere sæt om ugen"]].map(function(x,i){
+        return '<button class="pgcard" type="button" data-gn="lv" data-v="'+i+'" aria-pressed="'+(gn.lv===i)+'"><b>'+Tr(x[0],x[1])+"</b><span>"+Tr(x[2],x[3])+"</span></button>"}).join("")+"</div>"+
+      q(3,"How many days a week?","Hvor mange dage om ugen?")+'<div class="setplace gn4">'+gnBtns("days",[[2,"2","2"],[3,"3","3"],[4,"4","4"],[5,"5","5"]],is("days")).replace('data-v="5"','data-v="5"'+(gn.lv===2?"":" disabled"))+"</div>"+(gn.lv===2?"":'<p class="note" style="margin:0">'+Tr("5 days is only for experienced lifters.","5 dage er kun for erfarne.")+"</p>")+
+      q(4,"How long is a workout?","Hvor lang er en træning?")+'<div class="setplace">'+gnBtns("min",[[30,"30 min","30 min."],[45,"45 min","45 min."],[60,"60 min","60 min."],[90,"90 min","90 min."],[120,"120 min","120 min."]],is("min"))+'</div><p class="note" style="margin:0">'+Tr("Warm-up and rests between sets are included.","Opvarmning og pauser mellem sættene er regnet med.")+"</p>"+
+      q(5,"What do you want to train more?","Hvad vil du træne mere?")+'<p class="note" style="margin:0">'+Tr("Tick up to three, or none for a balanced program. The rest of your body is still trained.","Sæt flueben ved op til tre, eller ingen for et balanceret program. Resten af kroppen trænes stadig.")+'</p><div class="chips">'+GNF.map(function(f){var on=gn.foc.indexOf(f[0])>=0;return '<button class="chip" type="button" data-gn="foc" data-v="'+f[0]+'" aria-pressed="'+on+'"'+(!on&&gn.foc.length>=3?" disabled":"")+">"+Tr(f[1],f[2])+"</button>"}).join("")+"</div>"+
+      '<button class="btn primary" type="button" data-gn="go"'+(lack.length?" disabled":"")+">"+Tr("Make my program","Lav mit program")+"</button>"+(lack.length?'<p class="note">'+Tr("Still to answer: question ","Mangler svar: spørgsmål ")+lack.join(", ")+".</p>":"");
+  }
+  function gnClick(b){
+    var k=b.dataset.gn,v=b.dataset.v;
+    if(k==="open"){if(!gn.gear)gn.gear=state.gear.slice();pgId="form";pgShow();pgDlg.scrollTop=0;return}
+    if(k==="go"){gn.seed=0;gn.prog=gnBuild();pgId="gen";pgSwap={};pgShow();pgDlg.scrollTop=0;return}
+    if(k==="another"){
+      var old=gn.prog,s=gn.seed,i;for(i=1;i<=25;i++){gn.seed=s+i;gn.prog=gnBuild();if(!gnSame(old,gn.prog))break}
+      if(i>25){gn.seed=s;gn.prog=old;$("#pgMsg").textContent=Tr("This is the only one that fits your answers. Try the ⇄ swaps, or change an answer.","Det er det eneste, der passer til dine svar. Prøv ⇄, eller ret et svar.");return}
+      pgSwap={};pgShow();pgDlg.scrollTop=0;return;
+    }
+    if(k==="foc"||k==="gear"){var l=gn[k],j=l.indexOf(v);if(j>=0)l.splice(j,1);else if(k==="gear"||l.length<3)l.push(v)}else gn[k]=+v;
+    if(gn.days===5&&gn.lv!==2)gn.days=null;   /* 5 days: only for experienced */
+    var y=pgDlg.scrollTop;pgShow();pgDlg.scrollTop=y;var f=pgDlg.querySelector('[data-gn="'+k+'"][data-v="'+v+'"]');if(f)f.focus({preventScroll:true});
+  }
   var pgDlg=$("#pgDlg"),pgId=null,pgSwap={};
   function pgT(a){return Tr(a[0],a[1])}
-  function pgOf(id){return PROGS.filter(function(p){return p.id===id})[0]}
+  function pgOf(id){if(id==="gen")return gn.prog;return PROGS.filter(function(p){return p.id===id})[0]}
   function pgEx(x,i,j){return pgSwap[i+"-"+j]&&x[3]?x[3]:x[0]}
   function pgGroup(n,main){var a=GROUPS.filter(function(g){return LIB[g].indexOf(n)>=0}),b=a.filter(function(g){return LIB[g].indexOf(main)>=0});return b[0]||a[0]}
   function pgRepOf(x,i,j){return pgEx(x,i,j)!==x[0]&&x[4]?x[4]:x[2]}
@@ -4070,28 +4288,29 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   function pgList(){
     var top='<h3 class="gk">'+Tr("Where do you train?","Hvor træner du?")+"</h3>"+pgWhere();
     if(!pgPlace)return top+'<p class="note">'+Tr("Pick one, and you only see programs and exercises that fit.","Vælg, så ser du kun programmer og øvelser, der passer.")+"</p>";
-    return top+'<p class="gp">'+Tr("Pick one to see the workouts. Starting it saves your own copy, which you can change as you like.","Vælg et for at se træningerne. Når du starter det, gemmes din egen kopi, som du frit kan ændre.")+"</p>"+PROGS.filter(function(p){return pgDays(p)}).map(function(p){
+    return top+'<p class="gp">'+Tr("Pick one to see the workouts. Starting it saves your own copy, which you can change as you like.","Vælg et for at se træningerne. Når du starter det, gemmes din egen kopi, som du frit kan ændre.")+'</p><button class="pgcard gnmake" type="button" data-gn="open"><b>'+Tr("Make one for me","Lav et til mig")+"</b><span>"+Tr("Answer five questions and get a program that fits you, with more of the muscles you choose","Svar på fem spørgsmål, og få et program, der passer til dig, med mere af de muskler, du vælger")+"</span></button>"+PROGS.filter(function(p){return pgDays(p)}).map(function(p){
       return '<button class="pgcard" type="button" data-pg="'+p.id+'"><b>'+esc(pgT(p.name))+'</b><span class="pgtag">'+esc(pgT(p.tag))+"</span><span>"+esc(pgT(p.who))+'</span><span class="pgmeta">'+esc(pgT(p.days))+" · "+esc(pgT(p.time))+"</span><small>"+esc(pgT(pgNeeds(p)))+"</small></button>"}).join("");
   }
   function pgDetail(p){
     var D=pgDays(p),hold=D.some(function(d,i){return d[1].some(function(x,j){return isTimed(pgEx(x,i,j))})});
-    return '<div><button class="btn" type="button" data-pgback="1">← '+Tr("All programs","Alle programmer")+"</button></div>"+(p.d&&p.hd?pgWhere():"")+
+    return '<div><button class="btn" type="button" data-pgback="1">← '+(p.gen?Tr("Change my answers","Ret mine svar"):Tr("All programs","Alle programmer"))+"</button></div>"+(p.d&&p.hd?pgWhere():"")+
       '<p class="gp"><b>'+esc(pgT(p.days))+" · "+esc(pgT(p.time))+"</b><br>"+esc(pgT(p.txt))+'</p><p class="note"><b>'+Tr("You need: ","Du skal bruge: ")+"</b>"+esc(pgT(pgNeeds(p)))+".</p>"+
       (p.care?'<p class="pgcare">'+esc(pgT(p.care))+"</p>":"")+
       '<p class="note">'+Tr("Tap an exercise to see how it's done. Tap ⇄ to use the other exercise instead.","Tryk på en øvelse for at se, hvordan den udføres. Tryk på ⇄ for at bruge den anden øvelse i stedet.")+"</p>"+
+      (p.gen?gnWeek(p):"")+
       D.map(function(d,i){return '<h3 class="gk">'+esc(pgT(d[0]))+'</h3><ul class="pgex">'+d[1].map(function(x,j){
         var n=pgEx(x,i,j),o=x[3]?(n===x[0]?x[3]:x[0]):null;
         return '<li><div class="pgrow"><button class="glink" type="button" data-pgx="'+esc(n)+'">'+esc(n)+"</button><span>"+x[1]+" × "+pgRep(n,pgRepOf(x,i,j))+"</span></div>"+(pgUse(n)?'<div class="pguse">'+esc(pgUse(n))+"</div>":"")+(o?'<button class="pgswap" type="button" data-pgs="'+i+"-"+j+'" aria-label="'+esc(Tr("Use ","Brug ")+o+Tr(" instead of "," i stedet for ")+n)+'">⇄ '+esc(o)+(pgUse(o)?" ("+esc(pgUse(o))+")":"")+"</button>":"")+"</li>"}).join("")+"</ul>"}).join("")+
-      '<h3 class="gk">'+Tr("How to use it","Sådan bruger du det")+'</h3><ul class="gcues">'+p.tips.concat(pgPlace==="home"?[["Fasten the band to something that can't move or give way, such as a door anchor on the hinge side of a closed door. Check it for tears first.","Fastgør elastikken til noget, der ikke kan flytte sig eller give efter, for eksempel et døranker i hængselsiden af en lukket dør. Tjek den for revner først."],["Dumbbells too light? Lower more slowly and take a few more reps.","Er håndvægtene for lette? Sænk langsommere, og tag et par gentagelser mere."]]:[]).concat([
+      '<h3 class="gk">'+Tr("How to use it","Sådan bruger du det")+'</h3><ul class="gcues">'+p.tips.concat(pgPlace==="home"?[["Fasten the band to something that can't move or give way, such as a door anchor on the hinge side of a closed door. Check it for tears first.","Fastgør elastikken til noget, der ikke kan flytte sig eller give efter, for eksempel et døranker i hængselsiden af en lukket dør. Tjek den for revner først."],["Dumbbells too light? Lower more slowly and take a few more reps.","Er håndvægtene for lette? Sænk langsommere, og tag et par gentagelser mere."]].filter(function(t,i){return !p.gen||D.some(function(d,k){return d[1].some(function(x,j){return (HOMEX[pgEx(x,k,j)]||"").indexOf(i?"d":"e")>=0})})}):[]).concat([
         ["Do a light warm-up set or two before the first exercises.","Tag et let opvarmningssæt eller to før de første øvelser."],
         ["When all your sets reach the top of the rep range, add a little weight next time. The blue hint on the Workout tab tells you when.","Når alle dine sæt når toppen af gentagelserne, lægger du lidt mere vægt på næste gang. Det blå tip under fanen Træningspas fortæller dig hvornår."],
         ["One arm, leg or side at a time? Do the reps on both sides.","Én arm, ét ben eller én side ad gangen? Tag gentagelserne på begge sider."]])
         .concat(hold?[["Planks are logged in seconds. Stop the set when your form slips, even if the time isn't up.","Planken logges i sekunder. Stop sættet, når formen svigter, også selvom tiden ikke er gået."]]:[])
         .concat([["Stop if something hurts, and get pain that doesn't go away checked.","Stop, hvis noget gør ondt, og få smerter, der ikke går væk, undersøgt."]]).map(function(t){return "<li>"+esc(pgT(t))+"</li>"}).join("")+"</ul>"+
-      '<p class="note" id="pgMsg" role="status"></p><button class="btn primary" id="pgStart" type="button"'+(state.loaded?"":" disabled")+">"+Tr("Start this program","Start programmet")+"</button>";
+      '<p class="note" id="pgMsg" role="status"></p><button class="btn primary" id="pgStart" type="button"'+(state.loaded?"":" disabled")+">"+Tr("Start this program","Start programmet")+"</button>"+(p.gen?'<button class="btn" type="button" data-gn="another">'+Tr("Show me another","Vis mig et andet")+"</button>":"");
   }
   function pgShow(){
-    var p=pgOf(pgId);$("#pgTitle").textContent=p?pgT(p.name):Tr("Choose a program","Vælg et program");$("#pgBody").innerHTML=p?pgDetail(p):pgList();
+    var p=pgOf(pgId);$("#pgTitle").textContent=p?pgT(p.name):pgId==="form"?Tr("Make one for me","Lav et til mig"):Tr("Choose a program","Vælg et program");$("#pgBody").innerHTML=p?pgDetail(p):pgId==="form"?gnForm():pgList();
     if(!pgDlg.open){if(pgDlg.showModal)pgDlg.showModal();else pgDlg.setAttribute("open","")}
   }
   function pgClose(){pgDlg.close?pgDlg.close():pgDlg.removeAttribute("open")}
@@ -4117,7 +4336,8 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var b=ev.target.closest("button");if(!b)return;
     if(b.dataset.pgw){pgPlace=b.dataset.pgw;pgSwap={};try{localStorage.setItem(PGKEY,pgPlace)}catch(e){}pgShow();var w=pgDlg.querySelector('[data-pgw="'+pgPlace+'"]');if(w)w.focus({preventScroll:true})}
     else if(b.dataset.pg){pgId=b.dataset.pg;pgSwap={};pgShow();pgDlg.scrollTop=0}
-    else if(b.dataset.pgback){pgId=null;pgSwap={};pgShow();pgDlg.scrollTop=0}
+    else if(b.dataset.gn)gnClick(b);
+    else if(b.dataset.pgback){pgId=pgId==="gen"?"form":null;pgSwap={};pgShow();pgDlg.scrollTop=0}
     else if(b.dataset.pgx)gOpenEx(b.dataset.pgx);
     else if(b.dataset.pgs){var k=b.dataset.pgs;pgSwap[k]=!pgSwap[k];pgShow();var f=pgDlg.querySelector('[data-pgs="'+k+'"]');if(f)f.focus({preventScroll:true})}
     else if(b.id==="pgStart")pgStart();
