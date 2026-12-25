@@ -54,8 +54,8 @@
           "Log ind for at åbne din træningslog. Dine data gemmes i dit eget private område og synkroniseres mellem din telefon og computere.") + '</p>' +
         '<button class="btn primary" id="mfSignIn" type="button" style="width:100%">' + T("Sign in with Google", "Log ind med Google") + '</button>' +
         '<p class="note" id="mfGateMsg" role="status" style="margin:0" hidden></p>' +
-        '<p class="note" style="margin:0;font-size:12px">' + T("Stored with Google Firebase in the EU (Stockholm). Only you can read your data. You can export it or delete your account at any time under Data.",
-          "Gemmes hos Google Firebase i EU (Stockholm). Kun du kan læse dine data. Du kan eksportere dem eller slette din konto når som helst under Data.") + '</p>' +
+        '<p class="note" style="margin:0;font-size:12px">' + T("Stored with Google Firebase in the EU (Stockholm). Only you can read your data. You can export it or delete your account at any time under Settings.",
+          "Gemmes hos Google Firebase i EU (Stockholm). Kun du kan læse dine data. Du kan eksportere dem eller slette din konto når som helst under Indstillinger.") + '</p>' +
         '</div>';
       document.body.appendChild(gate);
       gate.querySelector("#mfSignIn").addEventListener("click", signIn);
@@ -188,7 +188,7 @@
   };
   window.claude = { use: function (k) { return Promise.resolve(services[k] || null); } };
 
-  /* ---------- account panel (Data section): sign out, delete account ---------- */
+  /* ---------- account panel (Settings section): sign out, delete account ---------- */
   function unsynced() { try { var o = JSON.parse(localStorage.getItem(OUTBOX) || "{}"); return Object.keys(o).filter(function (k) { return k !== "__t"; }).length; } catch (e) { return 0; } }
   function wipeDevice() {
     try { [OUTBOX, LOCAL, OWNER].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
