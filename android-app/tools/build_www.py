@@ -47,7 +47,7 @@ once('''  function addToSession(group,name){''','''  /* ---------- rest timer (W
         (run?'<button class="btn" id="restMore" type="button">+30 s</button>':'')+'<button class="btn" id="restStop" type="button">'+(run?"Stop":"OK")+'</button></div>'
       :'<div class="restrow"><label for="restLen" class="sr">'+Tr("Rest length","Pausens længde")+'</label><select id="restLen">'+RESTLENS.map(function(n){return '<option value="'+n+'"'+(n===rest.len?" selected":"")+'>'+Tr("Rest ","Pause ")+restFmt(n)+'</option>'}).join("")+'</select>'+
         '<button class="btn primary" id="restGo" type="button">'+Tr("Start rest","Start pause")+'</button></div>'+
-        '<label class="restauto"><input type="checkbox" id="restAuto"'+(rest.auto?" checked":"")+'>'+Tr("Start by itself when I enter reps","Start selv, når jeg skriver reps")+'</label>'+
+        '<label class="restauto"><input type="checkbox" id="restAuto"'+(rest.auto?" checked":"")+'>'+Tr("Start by itself when I enter reps","Start automatisk, når jeg indtaster reps")+'</label>'+
         '<p class="note">'+(restSvc?Tr("Vibrates when the rest is over, also with the screen off.","Vibrerer, når pausen er slut, også med slukket skærm."):Tr("Vibrates when the rest is over. Keep the app open with the screen on.","Vibrerer, når pausen er slut. Hold appen åben med skærmen tændt."))+'</p>';
     if((run||rest.over)&&restBig)box.style.marginBottom=Math.max(0,restBig-box.offsetHeight)+"px";else restBig=0;
   }
