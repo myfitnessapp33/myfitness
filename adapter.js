@@ -38,6 +38,39 @@
   var user = null, userWaiters = [];
   function whenUser() { return user ? Promise.resolve(user) : new Promise(function (r) { userWaiters.push(r); }); }
 
+  /* ---------- privacy notice: a small button on the sign-in screen and at the bottom of Settings ----------
+     Keep it true: change it when the app saves something new or sends data somewhere new, and update the date. */
+  function privacyBtn() {
+    return '<button type="button" data-mfpriv style="border:0;background:none;color:var(--muted,#55606b);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;padding:4px 12px;cursor:pointer">' + T("Privacy and your data", "Privatliv og dine data") + '</button>';
+  }
+  function showPrivacy() {
+    var d = document.getElementById("mfPrivacy");
+    if (!d) {
+      var web = !window.__mfNative, part = function (h, t) { return '<h3 style="margin:16px 0 4px;font-size:16px">' + h + '</h3><p style="margin:0;line-height:1.5">' + t + '</p>'; };
+      d = document.createElement("dialog");
+      d.id = "mfPrivacy";
+      d.setAttribute("aria-labelledby", "mfPrivT");
+      d.style.cssText = "width:min(calc(100% - 24px),520px);max-height:88vh;overflow:auto;padding:18px;border:1px solid var(--line,#aab4be);border-radius:12px;background:var(--surface,#fff);color:var(--ink,#101418)";
+      d.innerHTML = '<h2 id="mfPrivT" class="sec" style="margin:0">' + T("Privacy and your data", "Privatliv og dine data") + '</h2>' +
+        part(T("What is saved", "Hvad der bliver gemt"), T("What you enter: workouts, runs, food, weight, sleep, steps, water and notes. Some of it can say something about your health, and you choose what to fill in. From Google we get your name, email address and profile picture, so you can sign in.",
+          "Det, du selv indtaster: træning, løb, mad, vægt, søvn, skridt, vand og noter. Noget af det kan sige noget om dit helbred, og du bestemmer selv, hvad du udfylder. Fra Google får vi dit navn, din e-mailadresse og dit profilbillede, så du kan logge ind.")) +
+        part(T("Where it is stored", "Hvor det bliver gemt"), T("What you enter is stored at Google (Firebase) in Stockholm, Sweden. There is also a copy on your device, so the app works offline. Google handles your sign-in details in the USA and keeps your IP address for a few weeks.",
+          "Det, du indtaster, gemmes hos Google (Firebase) i Stockholm i Sverige. Der ligger også en kopi på din enhed, så appen virker uden internet. Google behandler dine login-oplysninger i USA og gemmer din IP-adresse i nogle uger.") +
+          (web ? T(" The web app itself comes from GitHub, which can log your IP address.", " Selve webappen hentes fra GitHub, som kan registrere din IP-adresse.") : "")) +
+        part(T("Who can see it", "Hvem der kan se det"), T("Other users can\u2019t see your data. The person who runs the app can technically access it, but only does so if you ask for help. Your data is not sold, and the app has no ads or usage tracking. Photos of food labels are read on your device and are not saved.",
+          "Andre brugere kan ikke se dine data. Den, der driver appen, kan teknisk set få adgang til dem, men gør det kun, hvis du beder om hjælp. Dine data bliver ikke solgt, og appen har ingen reklamer eller sporing af din brug. Billeder af varedeklarationer læses på din enhed og bliver ikke gemt.")) +
+        part(T("What you can do", "Hvad du kan gøre"), T("Under Settings you can export everything or delete your account. Your data is kept until you delete it or your account. It can take Google up to 180 days to remove your sign-in details from its backups.",
+          "Under Indstillinger kan du eksportere alt eller slette din konto. Dine data gemmes, indtil du sletter dem eller din konto. Der kan gå op til 180 dage, før Google har fjernet dine login-oplysninger fra sine sikkerhedskopier.")) +
+        part(T("Questions", "Spørgsmål"), T("Write to ", "Skriv til ") + '<a href="mailto:myfitnessapp33@gmail.com" style="color:var(--accent,#1d4fd8);overflow-wrap:anywhere">myfitnessapp33@gmail.com</a>' + T(". You can also complain to the Danish Data Protection Agency (datatilsynet.dk).", ". Du kan også klage til Datatilsynet (datatilsynet.dk).")) +
+        '<p class="note" style="margin:16px 0 12px">' + T("Last changed 26 December 2026", "Sidst ændret 26. december 2026") + '</p>' +
+        '<button class="btn primary" type="button" style="width:100%">' + T("Close", "Luk") + '</button>';
+      d.querySelector("button").addEventListener("click", function () { d.close(); });
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.showModal(); d.scrollTop = 0;
+  }
+
   /* ---------- sign-in screen ---------- */
   var gate = null;
   function showGate(errText) {
@@ -50,15 +83,17 @@
       gate.innerHTML =
         '<div class="panel" style="width:min(100%,380px);gap:14px;padding:22px 20px;background:var(--surface,#fff)">' +
         '<h1 style="margin:0;font:700 34px var(--display,sans-serif);letter-spacing:.03em;text-transform:uppercase">My Fitness</h1>' +
-        '<p class="note" style="margin:0">' + T("Sign in to open your training log. Your data is saved in your own private space and syncs between your phone and computers.",
-          "Log ind for at åbne din træningslog. Dine data gemmes i dit eget private område og synkroniseres mellem din telefon og dine computere.") + '</p>' +
+        '<p class="note" style="margin:0">' + T("Sign in to open your training log. Your data is saved to your account and syncs between your phone and computers.",
+          "Log ind for at åbne din træningslog. Dine data gemmes på din konto og synkroniseres mellem din telefon og dine computere.") + '</p>' +
         '<button class="btn primary" id="mfSignIn" type="button" style="width:100%">' + T("Sign in with Google", "Log ind med Google") + '</button>' +
         '<p class="note" id="mfGateMsg" role="status" style="margin:0" hidden></p>' +
-        '<p class="note" style="margin:0;font-size:12px">' + T("Stored with Google Firebase in the EU (Stockholm). Only you can read your data. You can export it or delete your account at any time under Settings.",
-          "Gemmes hos Google Firebase i EU (Stockholm). Kun du kan læse dine data. Du kan eksportere dem eller slette din konto når som helst under Indstillinger.") + '</p>' +
+        '<p class="note" style="margin:0;font-size:12px">' + T("Other users can\u2019t see your data. The person who runs the app can technically access it, but only does so if you ask for help.",
+          "Andre brugere kan ikke se dine data. Den, der driver appen, kan teknisk set få adgang til dem, men gør det kun, hvis du beder om hjælp.") + '</p>' +
+        privacyBtn() +
         '</div>';
       document.body.appendChild(gate);
       gate.querySelector("#mfSignIn").addEventListener("click", signIn);
+      gate.querySelector("[data-mfpriv]").addEventListener("click", showPrivacy);
     }
     gate.hidden = false;
     var m = gate.querySelector("#mfGateMsg");
@@ -216,6 +251,11 @@
       '<p class="note" id="mfAccMsg" role="status" style="margin:0" hidden></p>';
     p.querySelector("#mfWho").textContent = T("Signed in as ", "Logget ind som ") + who;
     pane.insertBefore(p, pane.firstChild);
+    var foot = document.createElement("div");
+    foot.style.cssText = "text-align:center";
+    foot.innerHTML = privacyBtn();
+    foot.firstChild.addEventListener("click", showPrivacy);
+    pane.appendChild(foot);
     var msg = p.querySelector("#mfAccMsg");
     function say(t) { msg.textContent = t; msg.hidden = !t; }
     p.querySelector("#mfSignOut").addEventListener("click", function () {
