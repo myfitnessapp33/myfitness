@@ -34,7 +34,6 @@ html{background:var(--bg)}
 #bwWeeks th,#bwWeeks td{padding:9px 6px;font-size:13px}
 #bwWeeks .tablewrap{overflow-x:auto}
 .bwstats .stat small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
-.bwstats .up{color:var(--bad)}.bwstats .down{color:#1f9d57}
 .nudge{margin:0;font:600 13px var(--mono);color:var(--accent)}
 .prbadge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#e0a800;color:#111;font:700 12px var(--body);letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
 .prhalo{fill:#f5b800;opacity:.3}
@@ -93,6 +92,8 @@ html{background:var(--bg)}
 .pc .nmrow{display:flex;align-items:center;gap:10px;margin-top:2px}
 .ginfo{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--field);font:italic 700 18px/1 Georgia,"Times New Roman",serif;cursor:pointer}
 .ginfo:hover{border-color:var(--accent)}
+#list .ginfo{width:40px;height:40px;margin:6px 0 0 10px;vertical-align:middle}
+#list.noinfo .ginfo{display:none}
 .ginfo:disabled{opacity:.4;cursor:not-allowed}
 .btn.ginfo{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:50%}
 /* exercise animations (window.GA) */
@@ -160,6 +161,23 @@ button,input,select{font:inherit;color:inherit}
 .setrow input:checked::after{left:25px;background:var(--accent-ink)}
 .setrow input:disabled{opacity:.5}
 .home .pill[hidden]{display:none}
+.ov{display:flex;flex-direction:column;gap:0;padding-bottom:4px}
+.ovrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+button.ovrow{cursor:pointer}
+.ovrow>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ovrow small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ovrow b{font-weight:600;font-size:17px;line-height:1.35}
+.ovrow i{font-style:normal;color:var(--muted);font-size:14px;line-height:1.4}
+.ovrow u{text-decoration:none;color:var(--muted);font-size:22px}
+.exch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline}
+.exch button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.exch button span:last-child{white-space:nowrap;font-family:var(--mono);font-size:14px}
+.trup{color:#1f7d49}.trdn{color:var(--bad)}
+@media(prefers-color-scheme:dark){.trup{color:#4fc987}}
+#progTabs .subtab{flex:1 1 0;min-width:0;padding:10px 2px;font-size:clamp(16px,5vw,21px);letter-spacing:.02em}
+#progBody table{min-width:0;width:100%}#progBody th,#progBody td{padding-left:10px;padding-right:6px}#progBody td:last-child,#progBody th:last-child{white-space:nowrap}
+.secbar .btn{flex:none;white-space:nowrap}
+.chartbox .bar{fill:var(--accent)}.chartbox .bar.now{opacity:.55}
 .secbar .secname{min-width:0;overflow-wrap:anywhere}
 @media(max-width:350px){.secbar .secname{font-size:22px}}
 .fitnote:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
@@ -445,6 +463,7 @@ tr:last-child td{border-bottom:0}
     <button class="pill" type="button" data-go="food">Food</button>
     <button class="pill" type="button" data-go="day">Daily Tracker</button>
     <button class="pill" type="button" data-go="week">Weekly Overview</button>
+    <button class="pill" type="button" data-go="prog" data-da="Fremskridt">Progress Tracker</button>
     <button class="pill" type="button" data-go="guide" data-da="Øvelsesguide">Exercise guide</button>
     <button class="pill" type="button" data-go="data" data-da="Indstillinger">Settings</button>
   </nav>
@@ -457,7 +476,7 @@ tr:last-child td{border-bottom:0}
   <div class="tabs" role="tablist" aria-label="Sections" hidden>
     <button class="tab" role="tab" id="tabLog" data-sec="train" aria-selected="true" aria-controls="paneLog" type="button">Workout</button>
     <button class="tab" role="tab" id="tabPlan" data-sec="train" aria-selected="false" aria-controls="paneCreate" type="button">Create Workout</button>
-    <button class="tab" role="tab" id="tabProg" data-sec="train" aria-selected="false" aria-controls="paneProg" type="button">Progress</button>
+    <button class="tab" role="tab" id="tabProg" data-sec="prog" aria-selected="false" aria-controls="paneProg" type="button" hidden data-da="Fremskridt">Progress Tracker</button>
     <button class="tab" role="tab" id="tabDay" data-sec="day" aria-selected="false" aria-controls="today" type="button" hidden>Daily Tracker</button>
     <button class="tab" role="tab" id="tabData" data-sec="data" aria-selected="false" aria-controls="paneData" type="button" hidden data-da="Indstillinger">Settings</button>
     <button class="tab" role="tab" id="tabWeek" data-sec="week" aria-selected="false" aria-controls="paneWeek" type="button" hidden>Weekly Overview</button>
@@ -555,12 +574,7 @@ tr:last-child td{border-bottom:0}
       </div>
       <p class="note" id="logMsg" role="status">Enter what you ran, or use the planned length and time and change them.</p>
     </div>
-    <div class="summary" aria-label="Running totals">
-      <div class="stat"><b id="runSumN">0</b><span>Runs</span></div>
-      <div class="stat"><b id="runSumKm">0</b><span>Total km</span></div>
-      <div class="stat"><b id="runSumPace">-</b><span>Avg pace /km</span></div>
-    </div>
-    <div id="runChart"></div>
+<button class="btn" type="button" data-seeprog="run" data-da="Se fremskridt i løb">See running progress</button>
     <div id="runHist"></div>
   </section>
 
@@ -708,6 +722,11 @@ tr:last-child td{border-bottom:0}
       <div id="setSecs"></div>
     </div>
     <div class="panel">
+      <h2 class="sec" style="margin:0" data-da="Når du træner">While you train</h2>
+      <label class="setrow" style="border-top:0"><span data-da="Vis i-knappen ved øvelserne">Show the i button on exercises</span><input type="checkbox" role="switch" id="setInfo"></label>
+      <p class="note" style="margin:0" data-da="Tryk på i for at se, hvordan øvelsen laves.">Tap i to see how the exercise is done.</p>
+    </div>
+    <div class="panel">
       <h2 class="sec" style="margin:0">Language / Sprog</h2>
       <div class="langsw" role="group" aria-label="Language / Sprog">
         <button type="button" class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 38 20" aria-hidden="true"><rect width="38" height="20" fill="#b22234"/><g fill="#fff"><rect y="1.54" width="38" height="1.54"/><rect y="4.62" width="38" height="1.54"/><rect y="7.69" width="38" height="1.54"/><rect y="10.77" width="38" height="1.54"/><rect y="13.85" width="38" height="1.54"/><rect y="16.92" width="38" height="1.54"/></g><rect width="15.2" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.9" cy="1.5" r=".5"/><circle cx="5.1" cy="1.5" r=".5"/><circle cx="8.3" cy="1.5" r=".5"/><circle cx="11.5" cy="1.5" r=".5"/><circle cx="3.5" cy="3.4" r=".5"/><circle cx="6.7" cy="3.4" r=".5"/><circle cx="9.9" cy="3.4" r=".5"/><circle cx="13.1" cy="3.4" r=".5"/><circle cx="1.9" cy="5.4" r=".5"/><circle cx="5.1" cy="5.4" r=".5"/><circle cx="8.3" cy="5.4" r=".5"/><circle cx="11.5" cy="5.4" r=".5"/><circle cx="3.5" cy="7.3" r=".5"/><circle cx="6.7" cy="7.3" r=".5"/><circle cx="9.9" cy="7.3" r=".5"/><circle cx="13.1" cy="7.3" r=".5"/><circle cx="1.9" cy="9.2" r=".5"/><circle cx="5.1" cy="9.2" r=".5"/><circle cx="8.3" cy="9.2" r=".5"/><circle cx="11.5" cy="9.2" r=".5"/></g></svg></button>
@@ -810,7 +829,6 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section id="paneProg" role="tabpanel" aria-labelledby="tabProg" hidden>
-    <h2 class="sec">Progress</h2>
     <div id="progBody"></div>
   </section>
   <dialog class="gdlg" id="gDlg" aria-labelledby="gdTitle">
@@ -1478,7 +1496,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   /* stored values stay in English; these are the Danish names shown on screen */
   var GL=DA?{Chest:"Bryst",Back:"Ryg",Legs:"Ben",Shoulders:"Skuldre",Arms:"Arme",Core:"Core"}:{};function gl(g){return GL[g]||g}
   var ML=DA?{Breakfast:"Morgenmad",Lunch:"Frokost",Dinner:"Aftensmad",Snack:"Snack"}:{};
-  var TXT={"Loading your workouts": "Indlæser dine træninger", "Your saved workouts have not loaded yet. You can add exercises as soon as they do, so nothing gets overwritten.": "Dine gemte træninger er ikke indlæst endnu. Du kan tilføje øvelser, så snart de er indlæst, så intet bliver overskrevet.", "Training": "Træning", "Running": "Løb", "Food": "Mad", "Daily Tracker": "Daglig tracker", "Weekly Overview": "Ugeoversigt", "Workout": "Træningspas", "Create Workout": "Opret træning", "Progress": "Fremskridt", "My foods": "Mine fødevarer", "Saved meals": "Gemte måltider", "Macro Tracker": "Makrotracker", "Macros": "Makroer", "Saved workout plans": "Gemte træningsplaner", "Today": "I dag", "Steps": "Skridt", "Daily step target": "Dagligt skridtmål", "Sleep": "Søvn", "h": "t", "Sleep quality (1-10)": "Søvnkvalitet (1-10)", "Water (L)": "Vand (L)", "Weight (kg)": "Vægt (kg)", "Notes": "Noter", "Changes in food": "Ændringer i mad", "Ate less, or skipped something? Tap Change on a food or meal to set the grams or take items off this day.": "Spiste du mindre, eller sprang du noget over? Tryk på Ret ud for en fødevare eller et måltid for at ændre mængden eller fjerne noget fra dagen.", "Plan name": "Plannavn", "Clear": "Ryd", "Day name": "Dagens navn", "Remove day": "Fjern dag", "Your running day": "Din løbedag", "Every run is a free run. Set a desired length and a time.": "Hvert løb er et frit løb. Angiv en ønsket distance og en tid.", "Desired length (km)": "Ønsket distance (km)", "Expected run time": "Forventet løbetid", "Run tracker": "Løbetracker", "Use planned length and time": "Brug planlagt distance og tid", "Length (km)": "Distance (km)", "Actual run time": "Faktisk løbetid", "Add to tracker": "Tilføj til tracker", "Enter what you ran, or use the planned length and time and change them.": "Indtast, hvad du løb, eller brug den planlagte distance og tid, og ret dem til.", "Runs": "Løb", "Total km": "Km i alt", "Avg pace /km": "Gns. tempo /km", "Periodic Macro Target": "Periodisk makromål", "Set your calorie and macro targets for a set period of time, for example a cut or a bulk. On days inside a period, the tracker shows how much is left. If periods overlap, the one that started last wins, and you'll be asked to confirm before saving one that overlaps.": "Angiv dine kalorie- og makromål for en bestemt periode, f.eks. et cut eller en bulk. På dage i en periode viser trackeren, hvor meget der er tilbage. Hvis perioder overlapper, gælder den, der startede sidst, og du bliver bedt om at bekræfte, før du gemmer en, der overlapper.", "From": "Fra", "To": "Til", "Calories (kcal)": "Kalorier (kcal)", "Carbs (g)": "Kulhydrat (g)", "Fat (g)": "Fedt (g)", "Calculate calories from macros": "Beregn kalorier ud fra makroer", "Save period": "Gem periode", "Meal": "Måltid", "Breakfast": "Morgenmad", "Lunch": "Frokost", "Dinner": "Aftensmad", "Amount (g)": "Mængde (g)", "Add food": "Tilføj fødevare", "Calories": "Kalorier", "Saved foods": "Gemte fødevarer", "Save a food": "Gem en fødevare", "📷 Scan label from a photo": "📷 Scan etiket fra et foto", "Numbers are for": "Tallene gælder for", "One serving": "Én portion", "Save food": "Gem fødevare", "Cancel edit": "Annullér redigering", "Build a meal": "Sammensæt et måltid", "Put foods together once and add the whole meal in one tap. Add saved foods below.": "Sæt fødevarer sammen én gang, og tilføj hele måltidet med ét tryk. Tilføj gemte fødevarer nedenfor.", "Meal name": "Måltidets navn", "Category": "Kategori", "Choose": "Vælg", "Add food to meal": "Tilføj fødevare til måltid", "Save meal": "Gem måltid", "Add to day": "Tilføj til dagen", "Export my data": "Eksportér mine data", "Saves everything in the app (workouts, plans, running, food, Daily Tracker, weekly overview, saved foods and meals) as one backup file on this phone.": "Gemmer alt i appen (træninger, planer, løb, mad, daglig tracker, ugeoversigt, gemte fødevarer og måltider) som én backupfil på denne telefon.", "Import my data": "Importér mine data", "Pick a backup file made with Export. Nothing is deleted: dates and settings in the backup overwrite the same ones here, and everything else stays.": "Vælg en backupfil lavet med Eksportér. Intet slettes: Datoer og indstillinger i backuppen overskriver de samme her, og alt andet bliver.", "Or paste the backup text": "Eller indsæt backupteksten", "Import": "Importér", "Cancel": "Annullér", "Macro target period": "Makromålsperiode", "Day by day": "Dag for dag", "Green means within 10% of the target.": "Grøn betyder inden for 10 % af målet.", "Plan to load from": "Vælg plan", "Planned day to load": "Vælg planlagt dag", "Load planned day": "Indlæs planlagt dag", "Clear this day": "Ryd denne dag", "Exercises": "Øvelser", "Sets logged": "Sæt logget", "Grind complete!": "Pas fuldført!", "Workout plan": "Træningsplan", "Pick the plan to work on, or start a new one. Every change saves to the plan right away. Load a day from it on the Workout tab or in the Weekly Overview.": "Vælg den plan, du vil arbejde med, eller start en ny. Alle ændringer gemmes med det samme i planen. Indlæs en dag fra den under fanen Træningspas eller i Ugeoversigt.", "Plan to edit": "Plan, du vil redigere", "+ New plan": "+ Ny plan", "Days in this plan": "Dage i denne plan", "Your workout plans. Edit opens a plan on the Create Workout tab, where you can also start a new one.": "Dine træningsplaner. Redigér åbner en plan under fanen Opret træning, hvor du også kan starte en ny.", "Add food to this day": "Tilføj mad til denne dag", "Add and save": "Tilføj og gem", "Food on this day": "Mad på denne dag", "Pick a saved food to edit or remove it. To add food to a day, use Changes in food above.": "Vælg en gemt fødevare for at redigere eller fjerne den. Brug Ændringer i mad ovenfor til at tilføje mad til en dag.", "Open a day to pick its workout and food choices. Each week has its own plan: use the arrows to plan ahead or look back.": "Åbn en dag for at vælge dens træning og mad. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage.", "This week": "Denne uge", "Next week ›": "Næste uge ›", "Edit or remove your saved meals here. To add a meal to a day, use Changes in food on My foods.": "Redigér eller fjern dine gemte måltider her. Brug Ændringer i mad under Mine fødevarer til at tilføje et måltid til en dag.", "Type a name or tap ▾ to pick a saved meal or food, or enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.": "Skriv et navn, eller tryk på ▾ for at vælge et gemt måltid eller en gemt fødevare, eller indtast noget nyt, f.eks. en ret fra en restaurant. Tilføj den kun til denne dag, eller tilføj og gem den i Mine fødevarer."},ATT={"How much do you want to see?": "Hvor meget vil du se?", "Where I train": "Her træner jeg", "My equipment at home": "Mit udstyr derhjemme", "Sections": "Sektioner", "Previous day": "Forrige dag", "Day": "Dag", "Next day": "Næste dag", "Sleep hours": "Søvn, timer", "Sleep minutes": "Søvn, minutter", "How did the day go?": "Hvordan gik dagen?", "Name this plan": "Giv planen et navn", "Training days": "Træningsdage", "For example Push, Pull or Legs": "F.eks. Push, Pull eller Ben", "mm:ss or h:mm:ss": "mm:ss eller t:mm:ss", "Run date": "Løbsdato", "Running totals": "Løb i alt", "optional": "valgfri", "Search saved foods": "Søg i gemte fødevarer", "Choose a saved food": "Vælg en gemt fødevare", "For example Greek yoghurt": "F.eks. græsk yoghurt", "For example Post-workout shake": "F.eks. shake efter træning", "Search saved foods to add": "Søg i gemte fødevarer, der skal tilføjes", "Choose a saved food to add": "Vælg en gemt fødevare, der skal tilføjes", "grams": "gram", "Grams, for foods saved per 100 g": "Gram, for fødevarer gemt pr. 100 g", "Paste the backup text here": "Indsæt backupteksten her", "Workout date": "Træningsdato", "Session totals": "Totaler for passet", "For example Pizza Margherita": "F.eks. Pizza Margherita", "Saved foods and foods logged before": "Gemte og tidligere loggede fødevarer", "Previous week": "Forrige uge", "Show all saved meals and foods": "Vis alle gemte måltider og fødevarer", "Close": "Luk"};
+  var TXT={"Loading your workouts": "Indlæser dine træninger", "Your saved workouts have not loaded yet. You can add exercises as soon as they do, so nothing gets overwritten.": "Dine gemte træninger er ikke indlæst endnu. Du kan tilføje øvelser, så snart de er indlæst, så intet bliver overskrevet.", "Training": "Træning", "Running": "Løb", "Food": "Mad", "Daily Tracker": "Daglig tracker", "Weekly Overview": "Ugeoversigt", "Workout": "Træningspas", "Create Workout": "Opret træning", "Progress": "Fremskridt", "My foods": "Mine fødevarer", "Saved meals": "Gemte måltider", "Macro Tracker": "Makrotracker", "Macros": "Makroer", "Saved workout plans": "Gemte træningsplaner", "Today": "I dag", "Steps": "Skridt", "Daily step target": "Dagligt skridtmål", "Sleep": "Søvn", "h": "t", "Sleep quality (1-10)": "Søvnkvalitet (1-10)", "Water (L)": "Vand (L)", "Weight (kg)": "Vægt (kg)", "Notes": "Noter", "Changes in food": "Ændringer i mad", "Ate less, or skipped something? Tap Change on a food or meal to set the grams or take items off this day.": "Spiste du mindre, eller sprang du noget over? Tryk på Ret ud for en fødevare eller et måltid for at ændre mængden eller fjerne noget fra dagen.", "Plan name": "Plannavn", "Clear": "Ryd", "Day name": "Dagens navn", "Remove day": "Fjern dag", "Your running day": "Din løbedag", "Every run is a free run. Set a desired length and a time.": "Hvert løb er et frit løb. Angiv en ønsket distance og en tid.", "Desired length (km)": "Ønsket distance (km)", "Expected run time": "Forventet løbetid", "Run tracker": "Løbetracker", "Use planned length and time": "Brug planlagt distance og tid", "Length (km)": "Distance (km)", "Actual run time": "Faktisk løbetid", "Add to tracker": "Tilføj til tracker", "Enter what you ran, or use the planned length and time and change them.": "Indtast, hvad du løb, eller brug den planlagte distance og tid, og ret dem til.", "Periodic Macro Target": "Periodisk makromål", "Set your calorie and macro targets for a set period of time, for example a cut or a bulk. On days inside a period, the tracker shows how much is left. If periods overlap, the one that started last wins, and you'll be asked to confirm before saving one that overlaps.": "Angiv dine kalorie- og makromål for en bestemt periode, f.eks. et cut eller en bulk. På dage i en periode viser trackeren, hvor meget der er tilbage. Hvis perioder overlapper, gælder den, der startede sidst, og du bliver bedt om at bekræfte, før du gemmer en, der overlapper.", "From": "Fra", "To": "Til", "Calories (kcal)": "Kalorier (kcal)", "Carbs (g)": "Kulhydrat (g)", "Fat (g)": "Fedt (g)", "Calculate calories from macros": "Beregn kalorier ud fra makroer", "Save period": "Gem periode", "Meal": "Måltid", "Breakfast": "Morgenmad", "Lunch": "Frokost", "Dinner": "Aftensmad", "Amount (g)": "Mængde (g)", "Add food": "Tilføj fødevare", "Calories": "Kalorier", "Saved foods": "Gemte fødevarer", "Save a food": "Gem en fødevare", "📷 Scan label from a photo": "📷 Scan etiket fra et foto", "Numbers are for": "Tallene gælder for", "One serving": "Én portion", "Save food": "Gem fødevare", "Cancel edit": "Annullér redigering", "Build a meal": "Sammensæt et måltid", "Put foods together once and add the whole meal in one tap. Add saved foods below.": "Sæt fødevarer sammen én gang, og tilføj hele måltidet med ét tryk. Tilføj gemte fødevarer nedenfor.", "Meal name": "Måltidets navn", "Category": "Kategori", "Choose": "Vælg", "Add food to meal": "Tilføj fødevare til måltid", "Save meal": "Gem måltid", "Add to day": "Tilføj til dagen", "Export my data": "Eksportér mine data", "Saves everything in the app (workouts, plans, running, food, Daily Tracker, weekly overview, saved foods and meals) as one backup file on this phone.": "Gemmer alt i appen (træninger, planer, løb, mad, daglig tracker, ugeoversigt, gemte fødevarer og måltider) som én backupfil på denne telefon.", "Import my data": "Importér mine data", "Pick a backup file made with Export. Nothing is deleted: dates and settings in the backup overwrite the same ones here, and everything else stays.": "Vælg en backupfil lavet med Eksportér. Intet slettes: Datoer og indstillinger i backuppen overskriver de samme her, og alt andet bliver.", "Or paste the backup text": "Eller indsæt backupteksten", "Import": "Importér", "Cancel": "Annullér", "Macro target period": "Makromålsperiode", "Day by day": "Dag for dag", "Green means within 10% of the target.": "Grøn betyder inden for 10 % af målet.", "Plan to load from": "Vælg plan", "Planned day to load": "Vælg planlagt dag", "Load planned day": "Indlæs planlagt dag", "Clear this day": "Ryd denne dag", "Exercises": "Øvelser", "Sets logged": "Sæt logget", "Grind complete!": "Pas fuldført!", "Workout plan": "Træningsplan", "Pick the plan to work on, or start a new one. Every change saves to the plan right away. Load a day from it on the Workout tab or in the Weekly Overview.": "Vælg den plan, du vil arbejde med, eller start en ny. Alle ændringer gemmes med det samme i planen. Indlæs en dag fra den under fanen Træningspas eller i Ugeoversigt.", "Plan to edit": "Plan, du vil redigere", "+ New plan": "+ Ny plan", "Days in this plan": "Dage i denne plan", "Your workout plans. Edit opens a plan on the Create Workout tab, where you can also start a new one.": "Dine træningsplaner. Redigér åbner en plan under fanen Opret træning, hvor du også kan starte en ny.", "Add food to this day": "Tilføj mad til denne dag", "Add and save": "Tilføj og gem", "Food on this day": "Mad på denne dag", "Pick a saved food to edit or remove it. To add food to a day, use Changes in food above.": "Vælg en gemt fødevare for at redigere eller fjerne den. Brug Ændringer i mad ovenfor til at tilføje mad til en dag.", "Open a day to pick its workout and food choices. Each week has its own plan: use the arrows to plan ahead or look back.": "Åbn en dag for at vælge dens træning og mad. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage.", "This week": "Denne uge", "Next week ›": "Næste uge ›", "Edit or remove your saved meals here. To add a meal to a day, use Changes in food on My foods.": "Redigér eller fjern dine gemte måltider her. Brug Ændringer i mad under Mine fødevarer til at tilføje et måltid til en dag.", "Type a name or tap ▾ to pick a saved meal or food, or enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.": "Skriv et navn, eller tryk på ▾ for at vælge et gemt måltid eller en gemt fødevare, eller indtast noget nyt, f.eks. en ret fra en restaurant. Tilføj den kun til denne dag, eller tilføj og gem den i Mine fødevarer."},ATT={"How much do you want to see?": "Hvor meget vil du se?", "Where I train": "Her træner jeg", "My equipment at home": "Mit udstyr derhjemme", "Sections": "Sektioner", "Previous day": "Forrige dag", "Day": "Dag", "Next day": "Næste dag", "Sleep hours": "Søvn, timer", "Sleep minutes": "Søvn, minutter", "How did the day go?": "Hvordan gik dagen?", "Name this plan": "Giv planen et navn", "Training days": "Træningsdage", "For example Push, Pull or Legs": "F.eks. Push, Pull eller Ben", "mm:ss or h:mm:ss": "mm:ss eller t:mm:ss", "Run date": "Løbsdato", "optional": "valgfri", "Search saved foods": "Søg i gemte fødevarer", "Choose a saved food": "Vælg en gemt fødevare", "For example Greek yoghurt": "F.eks. græsk yoghurt", "For example Post-workout shake": "F.eks. shake efter træning", "Search saved foods to add": "Søg i gemte fødevarer, der skal tilføjes", "Choose a saved food to add": "Vælg en gemt fødevare, der skal tilføjes", "grams": "gram", "Grams, for foods saved per 100 g": "Gram, for fødevarer gemt pr. 100 g", "Paste the backup text here": "Indsæt backupteksten her", "Workout date": "Træningsdato", "Session totals": "Totaler for passet", "For example Pizza Margherita": "F.eks. Pizza Margherita", "Saved foods and foods logged before": "Gemte og tidligere loggede fødevarer", "Previous week": "Forrige uge", "Show all saved meals and foods": "Vis alle gemte måltider og fødevarer", "Close": "Luk"};
   document.documentElement.lang=LANG;
   var langWanted=LANG;
   function langStore(l){try{localStorage.setItem(LANGKEY,l);return localStorage.getItem(LANGKEY)===l}catch(e){return false}}
@@ -1545,7 +1563,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var d=[];for(var i=1;i<=DEFDAYS;i++)d.push({id:rid(),name:Tr("Day ","Dag ")+i,exercises:[]});
     return {days:d,fromPlan:null};
   }
-  var state={date:ymd(new Date()),sessions:{},custom:[],hidden:[],place:null,gear:["d","e"],off:[],program:defaultProgram(),plans:[],editId:null,planDay:0,runPlan:{days:[{id:rid(),name:"Day 1",km:null,sec:null}]},runs:[],food:{},daily:{},stepGoal:null,foodPlan:{periods:[]},foodLib:{favs:[],meals:[]},week:{weeks:{}},libEdit:null,libSel:null,mealDraft:[],tab:"log",view:"home",progEx:null,loaded:false};
+  var state={date:ymd(new Date()),sessions:{},custom:[],hidden:[],place:null,gear:["d","e"],off:[],info:true,program:defaultProgram(),plans:[],editId:null,planDay:0,runPlan:{days:[{id:rid(),name:"Day 1",km:null,sec:null}]},runs:[],food:{},daily:{},stepGoal:null,foodPlan:{periods:[]},foodLib:{favs:[],meals:[]},week:{weeks:{}},libEdit:null,libSel:null,mealDraft:[],tab:"log",view:"home",progEx:null,loaded:false};
   var pending={},rev={},timers={},chain=Promise.resolve(),pickers=[];
   var outbox={},otimes={},srv={},offline=false,retryTimer=null,LS2="liftlog-outbox-v1";
   var db=null,col=null,uid=null,mode="local",LS="liftlog-v1";
@@ -1583,11 +1601,12 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     "Barbell Curl":"r","Dumbbell Curl":"d","Hammer Curl":"d","Close-Grip Bench Press":"rb","Skull Crusher":"rb","Overhead Triceps Extension":"d","Triceps Kickback":"d","Incline Dumbbell Curl":"db",
     "Hanging Leg Raise":"p","Weighted Plank":"d","Russian Twist":"","Plank":"","Crunch":"","Mountain Climber":"","Lying Leg Raise":"","Toes To Bar":"p","Sit Ups":"","Flutter Kicks":"","Side Plank":"","Dead Bug":"","Bird Dog":""};
   function setIn(v){
-    v=v||{};var was=JSON.stringify([state.place,state.gear,state.off]),codes=GEAR.map(function(g){return g[0]});
+    v=v||{};var was=JSON.stringify([state.place,state.gear,state.off,state.info]),codes=GEAR.map(function(g){return g[0]});
     state.place=v.place==="gym"||v.place==="home"?v.place:null;
     state.gear=Array.isArray(v.gear)?codes.filter(function(c){return v.gear.indexOf(c)>=0}):["d","e"];
     state.off=Array.isArray(v.off)?OFFABLE.filter(function(k){return v.off.indexOf(k)>=0}):[];
-    return JSON.stringify([state.place,state.gear,state.off])!==was;
+    state.info=v.info!==false;   /* the i button on the exercises while training; on unless turned off */
+    return JSON.stringify([state.place,state.gear,state.off,state.info])!==was;
   }
   function cleanRep(v){return REPS.indexOf(v)>=0||HOLDS.indexOf(v)>=0?v:""}
   /* the target only counts when it fits the exercise: seconds for a hold, reps for the rest */
@@ -1739,7 +1758,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     }catch(e){}
   }
   function lsWriteSafe(){if(mode!=="db")lsWrite()}
-  function lsWrite(){try{localStorage.setItem(LS,JSON.stringify({sessions:state.sessions,custom:state.custom,stepGoal:state.stepGoal,hidden:state.hidden,place:state.place,gear:state.gear,off:state.off,program:state.program,plans:state.plans,runPlan:state.runPlan,runs:state.runs,food:state.food,daily:state.daily,foodPlan:state.foodPlan,foodLib:state.foodLib,week:state.week}))}catch(e){}}
+  function lsWrite(){try{localStorage.setItem(LS,JSON.stringify({sessions:state.sessions,custom:state.custom,stepGoal:state.stepGoal,hidden:state.hidden,place:state.place,gear:state.gear,off:state.off,info:state.info,program:state.program,plans:state.plans,runPlan:state.runPlan,runs:state.runs,food:state.food,daily:state.daily,foodPlan:state.foodPlan,foodLib:state.foodLib,week:state.week}))}catch(e){}}
 
   /* Every edit is copied into an outbox on this device right away. The outbox entry is only
      removed once the account confirms the write, so edits made without reception survive and sync later. */
@@ -1824,7 +1843,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     if(key.indexOf("food_")===0)return {items:JSON.parse(JSON.stringify(state.food[key.slice(5)]||[])),_u:JSON.parse(JSON.stringify(META[key]||{})),_d:JSON.parse(JSON.stringify(TOMB[key]||{}))};
     if(key.indexOf("day_")===0)return {days:JSON.parse(JSON.stringify(state.daily[key.slice(4)]||{})),_f:JSON.parse(JSON.stringify(META[key]||{}))};
     if(key==="runs")return {items:JSON.parse(JSON.stringify(state.runs))};
-    if(key==="prefs")return {custom:JSON.parse(JSON.stringify(state.custom)),hidden:state.hidden.slice(),stepGoal:state.stepGoal,lang:langWanted,place:state.place,gear:state.gear.slice(),off:state.off.slice()};
+    if(key==="prefs")return {custom:JSON.parse(JSON.stringify(state.custom)),hidden:state.hidden.slice(),stepGoal:state.stepGoal,lang:langWanted,place:state.place,gear:state.gear.slice(),off:state.off.slice(),info:state.info};
     return state.sessions[key]?JSON.parse(JSON.stringify(state.sessions[key])):null;
   }
   function withTimeout(p,ms){
@@ -2254,7 +2273,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var lastHasW=T!==1&&!!last&&last.e.weights.some(function(w){return w!=null});
     var lastTxt=last?Tr('Last time, ','Sidst, ')+esc(shortDate(last.date))+': '+(lastHasW?last.e.weights.map(function(w){return w==null?"-":fmt(w)}).join(" / ")+' kg':last.e.reps.map(function(r){return r==null?"-":r}).join(" / ")+' '+unit):T?Tr('First time logging this exercise','Første gang du logger denne øvelse'):Tr('First time logging this lift','Første gang du logger denne øvelse');
     return '<article class="ex" data-g="'+esc(e.group)+'" data-u="'+e.uid+'">'+
-      '<div class="exhead">'+gripBtn(e)+'<div class="ttl"><h3>'+esc(e.name)+'</h3><span class="tag">'+esc(gl(e.group))+'</span>'+(isPr(e)?'<span class="prbadge">'+Tr("New PR","Ny PR")+'</span>':'')+'</div>'+
+      '<div class="exhead">'+gripBtn(e)+'<div class="ttl"><h3>'+esc(e.name)+'</h3><span class="tag">'+esc(gl(e.group))+'</span>'+(gKey(e.name)?'<button class="ginfo" type="button" data-act="info" data-n="'+esc(e.name)+Tr('" aria-label="How to do ','" aria-label="Sådan laver du ')+esc(e.name)+'">i</button>':"")+(isPr(e)?'<span class="prbadge">'+Tr("New PR","Ny PR")+'</span>':'')+'</div>'+
       '<button class="rm" type="button" data-act="rm" data-u="'+e.uid+Tr('" aria-label="Remove ','" aria-label="Fjern ')+esc(e.name)+Tr('">Remove</button></div>','">Fjern</button></div>')+
       '<p class="last">'+lastTxt+'</p>'+nudgeHtml(e,last)+
       '<div class="grid'+(T===1?' timeonly':'')+'"><span class="h"></span>'+(T===1?'':'<span class="h">'+Tr("Weight (kg)","Vægt (kg)")+'</span>')+'<span class="h">'+(tgtRep(e)?'<span class="tgt">'+Tr("Target","Mål")+' <b>'+esc(tgtRep(e)==="Failure"?Tr("Failure","Til failure"):tgtRep(e))+'</b></span>':'')+(T?Tr("Time (sec)","Tid (sek.)"):'Reps')+'</span>'+rows+'</div>'+
@@ -2276,7 +2295,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   function doneCard(s){
     var sets=0;s.exercises.forEach(function(e){sets+=loggedSets(e)});
     return Tr('<article class="panel donecard"><h3 style="margin:0;font:700 28px/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase">Grind complete!</h3>','<article class="panel donecard"><h3 style="margin:0;font:700 28px/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase">Pas fuldført!</h3>')+
-      '<p class="note" style="margin:0">'+s.exercises.length+(s.exercises.length===1?Tr(" exercise"," øvelse"):Tr(" exercises"," øvelser"))+Tr(' and ',' og ')+sets+(sets===1?Tr(" set"," sæt"):Tr(" sets"," sæt"))+Tr(' saved to Progress.</p>',' gemt i Fremskridt.</p>')+
+      '<p class="note" style="margin:0">'+s.exercises.length+(s.exercises.length===1?Tr(" exercise"," øvelse"):Tr(" exercises"," øvelser"))+Tr(' and ',' og ')+sets+(sets===1?Tr(" set"," sæt"):Tr(" sets"," sæt"))+Tr(' saved to your Progress Tracker.</p>',' gemt i Fremskridt.</p>')+Tr('<button class="btn" type="button" data-seeprog="strength">See progress</button>','<button class="btn" type="button" data-seeprog="strength">Se fremskridt</button>')+
       Tr('<button class="btn" id="reopenBtn" type="button">Reopen workout</button></article>','<button class="btn" id="reopenBtn" type="button">Genåbn træning</button></article>');
   }
   /* Finishes a day (Tr("Grind complete!","Pas fuldført!") or automatically the day after): keeps sets with data and drops the rest,
@@ -2571,7 +2590,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,q=k%2?r:R;d+=(k?"L":"M")+(cx+q*Math.cos(a)).toFixed(1)+" "+(cy+q*Math.sin(a)).toFixed(1)}
     return '<circle class="prhalo" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="16"/><path class="prstar" d="'+d+'Z"/>';
   }
-  function chartSvg(pts,f,label,prs){
+  function chartSvg(pts,f,label,prs,inv){   /* inv: small numbers at the top (pace, so faster goes up) */
     f=f||fmt;
     var W=640,H=230,L=48,R=18,T=18,B=34,iw=W-L-R,ih=H-T-B;
     var vals=pts.map(function(p){return p.top});
@@ -2579,7 +2598,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var span=(mx-mn)||Math.max(mx*0.1,2.5);
     var lo=mn-span*0.2,hi=mx+span*0.2;
     var X=function(i){return pts.length===1?L+iw/2:L+iw*i/(pts.length-1)};
-    var Y=function(v){return T+ih*(1-(v-lo)/(hi-lo))};
+    var Y=function(v){var q=(v-lo)/(hi-lo);return T+ih*(inv?q:1-q)};
     var line=pts.map(function(p,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p.top).toFixed(1)}).join(" ");
     var area=line+" L"+X(pts.length-1).toFixed(1)+" "+(T+ih)+" L"+X(0).toFixed(1)+" "+(T+ih)+" Z";
     var s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(label||Tr("Heaviest set per session","Tungeste sæt pr. pas"))+'">';
@@ -2602,41 +2621,148 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       return '<optgroup label="'+esc(gl(g)||Tr("Other","Andet"))+'">'+by[g].map(function(n){return '<option value="'+esc(n)+'"'+(n===state.progEx?" selected":"")+">"+esc(n)+"</option>"}).join("")+"</optgroup>";
     }).join("");
   }
-  function renderProg(){
-    /* names[exercise] = its muscle group as last logged (sessions in date order); the dropdown groups by it */
+  /* ---------- Progress Tracker (its own card on the Menu) ----------
+     Overview on top, then Strength, Running and Weight. Running follows the Running switch and Weight follows the Daily Tracker switch
+     (that is where weight is entered), so Simple shows strength only. One period for everything: progWk calendar weeks with this one, 0 = all. */
+  var progWk=8,runBand=null;
+  function progTabs(){return [["strength",Tr("Strength","Styrke")]].concat(secOn("run")?[["run",Tr("Running","Løb")]]:[],secOn("day")?[["weight",Tr("Weight","Vægt")]]:[])}
+  function progCut(){return progWk?weekStart(addDays(ymd(new Date()),-7*(progWk-1))):"0000"}
+  function r1(v){return fmt(Math.round(v*10)/10)}
+  function sgn(v){v=Math.round(v*10)/10;return (v>0?"+":v<0?"\u2212":"")+fmt(Math.abs(v))}
+  function is1RM(name,mode){return mode==="kg"&&!isTimed(name)}
+  /* start and end of a list, each the mean or best of up to two values, so one odd day does not decide the trend */
+  function ends(v,best){
+    var k=Math.min(2,Math.floor(v.length/2)),f=function(a){return best?Math.max.apply(null,a):a.reduce(function(x,y){return x+y},0)/a.length};
+    return k?[f(v.slice(0,k)),f(v.slice(-k))]:null;
+  }
+  /* every logged exercise -> its muscle group as last logged, plus how it moved in the period */
+  function progNames(){
     var names={};
     Object.keys(state.sessions).sort().forEach(function(d){state.sessions[d].exercises.forEach(function(e){
       if((isTimed(e.name)!==1&&e.weights.some(function(w){return w!=null}))||e.reps.some(function(r){return r!=null}))names[e.name]=e.group||"";
     })});
-    var list=Object.keys(names).sort(function(a,b){return a.localeCompare(b,LOC)});
-    var body=$("#progBody");
-    var subHtml=Tr('<div class="subtabs" role="tablist" aria-label="Progress"><button class="subtab" role="tab" type="button" data-pt="strength" aria-selected="','<div class="subtabs" role="tablist" aria-label="Fremskridt"><button class="subtab" role="tab" type="button" data-pt="strength" aria-selected="')+(state.progTab!=="weight")+Tr('">Strength</button><button class="subtab" role="tab" type="button" data-pt="weight" aria-selected="','">Styrke</button><button class="subtab" role="tab" type="button" data-pt="weight" aria-selected="')+(state.progTab==="weight")+Tr('">Weight</button></div>','">Vægt</button></div>');
-    var selHtml=function(){return Tr('<div><label for="progSel" style="display:block;font-weight:500;margin-bottom:6px">Exercise</label><select id="progSel" style="width:100%">','<div><label for="progSel" style="display:block;font-weight:500;margin-bottom:6px">Øvelse</label><select id="progSel" style="width:100%">')+
-      progGroups(list,names)+"</select></div>"};
-    var wire=function(){
-      var ps=$("#progSel");if(ps)ps.addEventListener("change",function(ev){state.progEx=ev.target.value;renderProg()});
-      Array.prototype.forEach.call(body.querySelectorAll("[data-pt]"),function(b){b.addEventListener("click",function(){state.progTab=b.dataset.pt;renderProg()})});
-    };
-    if(state.progTab==="weight"){
-      body.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+subHtml+bwHtml()+'</div>';wire();
-      var rg=$("#bwRange");if(rg)rg.addEventListener("change",function(){bwRange=+this.value;renderProg()});return;
-    }
-    if(!list.length){body.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+subHtml+Tr('<p class="empty">Log sets on the Workout tab and your lifts show up here.</p></div>','<p class="empty">Log sæt under fanen Træningspas, så dukker dine løft op her.</p></div>');wire();return}
-    if(!state.progEx||!(state.progEx in names))state.progEx=list[0];
-    var mode=progMode(state.progEx),h=history(state.progEx,mode),ttl=mode==="sec"?Tr("Longest hold per session, seconds","Længste tid pr. pas, sekunder"):mode==="reps"?Tr("Most reps in one set per session","Flest reps i ét sæt pr. pas"):Tr("Heaviest set per session, kg","Tungeste sæt pr. pas, kg");
-    var first=h[0].top,best=Math.max.apply(null,h.map(function(x){return x.top})),prs=prDates(state.progEx,mode);
-    var html='<div style="display:flex;flex-direction:column;gap:16px">';
-    html+=subHtml+selHtml();
-    var chg=Math.round((h[h.length-1].top-first)*100)/100;
-    html+='<div class="chartbox"><span class="best">'+ttl+Tr(' &middot; best ',' &middot; bedst ')+esc(fmt(best))+(h.length>1?Tr(" &middot; change since first "," &middot; ændring siden første ")+(chg>=0?"+":"")+esc(fmt(chg)):"")+'</span>'+
-      chartSvg(h,null,ttl,prs)+(function(){var k=Object.keys(prs||{}).sort();return k.length?'<span class="note"><b style="color:#b07d00">\u2605 '+k.length+(k.length===1?Tr(" personal record"," personlig rekord"):Tr(" personal records"," personlige rekorder"))+Tr('</b>, latest ','</b>, senest ')+esc(shortDate(k[k.length-1]))+endDot(shortDate(k[k.length-1]))+Tr(' A star marks a session that beat everything before it (',' En stjerne markerer et pas, der slog alle tidligere (')+(mode==="sec"?Tr("longest hold","længste tid"):isTimed(state.progEx)?Tr("more weight, or longer at the same weight","mere vægt eller længere tid med samme vægt"):mode==="reps"?Tr("most reps in a set","flest reps i ét sæt"):Tr("best estimated one-rep max","bedste estimerede 1RM"))+').</span>':''})()+(h.length===1?Tr('<span class="note">Log this lift on another day to see a trend.</span>','<span class="note">Log øvelsen på en anden dag for at se en tendens.</span>'):"")+"</div>";
-    html+=Tr('<div class="tablewrap"><table><thead><tr><th>Date</th><th>','<div class="tablewrap"><table><thead><tr><th>Dato</th><th>')+(mode==="sec"?Tr("Sets (seconds)","Sæt (sekunder)"):isTimed(state.progEx)?Tr("Sets (kg x seconds)","Sæt (kg x sekunder)"):mode==="reps"?Tr("Sets (reps)","Sæt (reps)"):Tr("Sets (kg x reps)","Sæt (kg x reps)"))+'</th><th>Top</th></tr></thead><tbody>'+
-      h.slice().reverse().map(function(x){
-        var sets=mode!=="kg"?x.e.reps.map(function(r,i){return r==null?null:(mode==="reps"&&x.e.weights[i]!=null?esc(fmt(x.e.weights[i]))+" kg x ":"")+r}).filter(Boolean).join(" &middot; "):x.e.weights.map(function(w,i){return w==null?null:esc(fmt(w))+(x.e.reps[i]!=null?" x "+x.e.reps[i]:"")}).filter(Boolean).join(" &middot; ");
-        return "<tr><td>"+esc(fmtDate(x.date))+(prs[x.date]?'<br><span class="prbadge" style="margin:4px 0 0">\u2605 PR</span>':"")+'</td><td class="m">'+sets+'</td><td class="m">'+esc(fmt(x.top))+"</td></tr>";
-      }).join("")+"</tbody></table></div></div>";
-    body.innerHTML=html;wire();
+    return names;
   }
+  function progTrends(names){
+    var cut=progCut(),out=[];
+    Object.keys(names).forEach(function(n){
+      var mode=progMode(n),h=history(n,mode).filter(function(x){return x.date>=cut});if(!h.length)return;
+      var e=ends(h.map(function(x){return setScore(x.e,mode)}).filter(function(v){return v!=null}),true),pr=prDates(n,mode);
+      var pc=e&&e[0]>0?(e[1]/e[0]-1)*100:null;
+      out.push({n:n,pc:pc,dir:pc==null?null:Math.abs(e[1]-e[0])<1e-9||(is1RM(n,mode)&&Math.abs(pc)<1)?0:pc>0?1:-1,prs:Object.keys(pr).filter(function(d){return d>=cut}).length});
+    });
+    return out;
+  }
+  var BANDS=[[0,4],[4,7],[7,12],[12,18],[18,1e9]];
+  function bandOf(km){for(var i=0;i<BANDS.length;i++)if(km<BANDS[i][1])return i;return 0}
+  function bandTxt(i){return i===0?Tr("under 4 km","under 4 km"):i===4?Tr("over 18 km","over 18 km"):BANDS[i][0]+"\u2013"+BANDS[i][1]+" km"}
+  function runsIn(){var cut=progCut();return state.runs.filter(function(r){return r.date>=cut}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
+  function topBand(runs){var c=[0,0,0,0,0];runs.forEach(function(r){c[bandOf(r.km)]++});return c.indexOf(Math.max.apply(null,c))}
+  function kmWeeks(runs){   /* km per calendar week, empty weeks too, from the first run ever or the start of the period */
+    var first=state.runs.map(function(r){return r.date}).sort()[0];if(!first)return [];
+    var w=weekStart(first>progCut()?first:progCut()),last=weekStart(ymd(new Date())),by={},out=[];
+    runs.forEach(function(r){var k=weekStart(r.date);by[k]=(by[k]||0)+r.km;if(k>last)last=k});
+    while(w<=last){out.push({w:w,km:by[w]||0});w=addDays(w,7)}
+    return out;
+  }
+  function kmSvg(ws){
+    var W=640,H=210,L=48,R=18,T=22,B=34,ih=H-T-B,mx=Math.max.apply(null,ws.map(function(w){return w.km}))||1,st=(W-L-R)/ws.length,bw=Math.min(st*.7,56),now=weekStart(ymd(new Date()));
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+Tr("Kilometres per week","Kilometer pr. uge")+'"><line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+T+'" y2="'+T+'"/><line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ih)+'" y2="'+(T+ih)+'"/>'+
+      '<text class="ax" x="'+(L-8)+'" y="'+(T+4)+'" text-anchor="end">'+esc(r1(mx))+'</text><text class="ax" x="'+(L-8)+'" y="'+(T+ih+4)+'" text-anchor="end">0</text>';
+    ws.forEach(function(w,i){var h=ih*w.km/mx,x=L+st*i+(st-bw)/2;if(w.km)s+='<rect class="bar'+(w.w===now?" now":"")+'" x="'+x.toFixed(1)+'" y="'+(T+ih-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/>'});
+    s+='<text class="ax" x="'+L+'" y="'+(H-10)+'">'+Tr("Wk ","Uge ")+isoWeekNo(ws[0].w)+'</text>';
+    if(ws.length>1)s+='<text class="ax" x="'+(W-R)+'" y="'+(H-10)+'" text-anchor="end">'+Tr("Wk ","Uge ")+isoWeekNo(ws[ws.length-1].w)+'</text>';
+    return s+"</svg>";
+  }
+  function progOverview(tabs,tr){
+    var row=function(id,lbl,big,sub){var one=tabs.length<2;return "<"+(one?"div":'button type="button" data-pt="'+id+'"')+' class="ovrow"><span><small>'+lbl+"</small><b>"+big+"</b>"+(sub?"<i>"+sub+"</i>":"")+"</span>"+(one?"</div>":'<u aria-hidden="true">\u203a</u></button>')};
+    var h='<div class="panel ov"><div class="f" style="margin-bottom:12px"><label for="progWk">'+Tr("Period","Periode")+'</label><select id="progWk">'+[[4,Tr("Last 4 weeks","Seneste 4 uger")],[8,Tr("Last 8 weeks","Seneste 8 uger")],[16,Tr("Last 16 weeks","Seneste 16 uger")],[0,Tr("Everything","Alt")]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===progWk?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div>";
+    tabs.forEach(function(t){
+      if(t[0]==="strength"){
+        var c=function(d){return tr.filter(function(x){return x.dir===d}).length},u=c(1),z=c(0),dn=c(-1),nw=c(null),pr=tr.reduce(function(a,x){return a+x.prs},0);
+        h+=row("strength",t[1],u+z+dn?'<span class="trup">\u25b2 '+u+Tr(" up"," frem")+"</span> \u00b7 "+z+Tr(" the same"," uændret")+' \u00b7 <span class="trdn">\u25bc '+dn+Tr(" down"," tilbage")+"</span>":tr.length?Tr("Too early to see a trend","For tidligt at se en udvikling"):Tr("Nothing logged in this period","Intet logget i perioden"),
+          (pr?"\u2605 "+pr+(pr===1?Tr(" new record"," ny rekord"):Tr(" new records"," nye rekorder")):"")+(pr&&nw?" \u00b7 ":"")+(nw?nw+(nw===1?Tr(" exercise done only once"," øvelse kun lavet én gang"):Tr(" exercises done only once"," øvelser kun lavet én gang")):""));
+      }else if(t[0]==="run"){
+        var rs=runsIn();if(!rs.length){h+=row("run",t[1],Tr("No runs in this period","Ingen løb i perioden"),"");return}
+        var ws=kmWeeks(rs),km=rs.reduce(function(a,r){return a+r.km},0),b=topBand(rs),e=ends(rs.filter(function(r){return bandOf(r.km)===b}).map(function(r){return paceOf(r.km,r.sec)}));
+        h+=row("run",t[1],r1(km/ws.length)+Tr(" km a week on average"," km om ugen i gennemsnit"),e?Tr("Pace on ","Tempo på ")+bandTxt(b)+": "+fmtPace(e[0])+" \u2192 "+fmtPace(e[1])+" /km":rs.length+(rs.length===1?Tr(" run"," løb"):Tr(" runs"," løb")));
+      }else{
+        var cut=progCut(),bw=bwWeeks(allBw().filter(function(p){return p.date>=cut}));
+        if(!bw.length){h+=row("weight",t[1],Tr("No weigh-ins in this period","Ingen vejninger i perioden"),"");return}
+        var a0=bw[0].avg,a1=bw[bw.length-1].avg;
+        h+=row("weight",t[1],r1(a1)+" kg"+(bw.length>1?" ("+sgn(a1-a0)+" kg)":""),bw.length>1?Tr("Weekly average, from ","Ugegennemsnit, fra ")+r1(a0)+" kg":Tr("Average this week. Next week shows the change.","Gennemsnit for ugen. Næste uge viser ændringen."));
+      }
+    });
+    return h+"</div>";
+  }
+  /* the best set of the latest workout next to the one before, in plain words: more reps at the same weight is progress too */
+  function lastVsPrev(name,mode,h){
+    if(h.length<2||mode!=="kg")return "";
+    var top=function(e){var b=null;e.weights.forEach(function(w,i){if(w==null)return;var v=setScore({name:e.name,weights:[w],reps:[e.reps[i]]},mode);if(!b||v>b.v)b={v:v,w:w,r:e.reps[i]}});return b};
+    var a=top(h[h.length-1].e),b=top(h[h.length-2].e),u=isTimed(name)?" "+SEC:" reps",x=function(q){return fmt(q.w)+" kg"+(q.r!=null?" \u00d7 "+q.r:"")};
+    if(!a||!b||a.r==null||b.r==null)return "";
+    var dw=Math.round((a.w-b.w)*100)/100,dr=a.r-b.r,sg=function(v){return (v>0?"+":"\u2212")+fmt(Math.abs(v))};
+    return '<p class="note" style="margin:0"><b>'+Tr("Best set last time: ","Bedste sæt sidst: ")+x(a)+"</b><br>"+Tr("The time before: ","Gangen før: ")+x(b)+" ("+(dw?sg(dw)+" kg":Tr("same weight","samme vægt"))+", "+(dr?sg(dr)+(Math.abs(dr)===1&&u===" reps"?" rep":u):isTimed(name)?Tr("same time","samme tid"):Tr("same reps","samme reps"))+")</p>";
+  }
+  function strengthHtml(names,tr){
+    var list=Object.keys(names).sort(function(a,b){return a.localeCompare(b,LOC)});
+    if(!list.length)return Tr('<p class="empty">Log sets on the Workout tab and your lifts show up here.</p>','<p class="empty">Log sæt under fanen Træningspas, så dukker dine løft op her.</p>');
+    if(!state.progEx||!(state.progEx in names)){   /* start on the first exercise of the latest workout */
+      var ds=Object.keys(state.sessions).sort().reverse(),f=null;ds.some(function(d){return state.sessions[d].exercises.some(function(e){if(e.name in names){f=e.name;return true}})});state.progEx=f||list[0];
+    }
+    var h="",arrow=function(x){return x.dir==null?'<span>'+Tr("once","én gang")+"</span>":'<span class="'+(x.dir>0?"trup":x.dir<0?"trdn":"")+'">'+(x.dir>0?"\u25b2 +":x.dir<0?"\u25bc \u2212":"= ")+(x.dir?fmt(Math.abs(Math.round(x.pc*10)/10))+" %":Tr("same","uændret"))+"</span>"};
+    if(tr.length)h+='<details class="exch"'+(progOpen?" open":"")+"><summary>"+Tr("See every exercise in this period","Se alle øvelser i perioden")+" ("+tr.length+")</summary>"+tr.slice().sort(function(a,b){return (b.pc==null?-1e9:b.pc)-(a.pc==null?-1e9:a.pc)||a.n.localeCompare(b.n)}).map(function(x){return '<button type="button" data-pex="'+esc(x.n)+'"><span>'+esc(x.n)+"</span>"+arrow(x)+"</button>"}).join("")+"</details>";
+    h+='<div><label for="progSel" style="display:block;font-weight:500;margin-bottom:6px">'+Tr("Exercise","Øvelse")+'</label><select id="progSel" style="width:100%">'+progGroups(list,names)+"</select></div>";
+    var name=state.progEx,mode=progMode(name),rm=is1RM(name,mode),all=history(name,mode),cut=progCut(),hs=all.filter(function(x){return x.date>=cut}).map(function(x){return {date:x.date,e:x.e,top:rm?setScore(x.e,mode):x.top}}),prs=prDates(name,mode);
+    var ttl=rm?Tr("Estimated 1RM per session, kg","Estimeret 1RM pr. pas, kg"):mode==="sec"?Tr("Longest hold per session, seconds","Længste tid pr. pas, sekunder"):mode==="reps"?Tr("Most reps in one set per session","Flest reps i ét sæt pr. pas"):Tr("Heaviest set per session, kg","Tungeste sæt pr. pas, kg");
+    if(!hs.length)return h+'<p class="empty">'+Tr("Not trained in this period. Choose a longer period above.","Ikke trænet i perioden. Vælg en længere periode ovenfor.")+"</p>";
+    h+=lastVsPrev(name,mode,all);
+    var best=Math.max.apply(null,hs.map(function(x){return x.top})),k=hs.map(function(x){return x.date}).filter(function(d){return prs[d]}),in1=Object.keys(prs).length;
+    h+='<div class="chartbox"><span class="best">'+ttl+Tr(" &middot; best "," &middot; bedst ")+esc(r1(best))+(hs.length>1?Tr(" &middot; change "," &middot; ændring ")+esc(sgn(hs[hs.length-1].top-hs[0].top)):"")+"</span>"+chartSvg(hs,r1,ttl,prs)+
+      (k.length?'<span class="note"><b style="color:#b07d00">\u2605 '+k.length+(k.length===1?Tr(" personal record"," personlig rekord"):Tr(" personal records"," personlige rekorder"))+"</b>"+Tr(". A star marks a workout that beat everything before it.",". En stjerne viser et pas, der slog alle tidligere.")+"</span>":"")+
+      (rm?'<span class="note">'+Tr("1RM is roughly the most you could lift once, worked out from weight and reps. So more reps at the same weight also count. It's an estimate, and least exact above 12 reps.","1RM er cirka det, du kan løfte én gang, regnet ud fra vægt og reps. Flere reps med samme vægt tæller altså også. Det er et skøn og mindst præcist over 12 reps.")+"</span>":"")+"</div>";
+    return h+'<div class="tablewrap"><table><thead><tr><th>'+Tr("Date","Dato")+"</th><th>"+(mode==="sec"?Tr("Sets (seconds)","Sæt (sekunder)"):isTimed(name)?Tr("Sets (kg x seconds)","Sæt (kg x sekunder)"):mode==="reps"?Tr("Sets (reps)","Sæt (reps)"):Tr("Sets (kg x reps)","Sæt (kg x reps)"))+"</th><th>"+(rm?"1RM":"Top")+"</th></tr></thead><tbody>"+
+      hs.slice().reverse().map(function(x){
+        var sets=mode!=="kg"?x.e.reps.map(function(r,i){return r==null?null:(mode==="reps"&&x.e.weights[i]!=null?esc(fmt(x.e.weights[i]))+" kg x ":"")+r}).filter(Boolean).join(" &middot; "):x.e.weights.map(function(w,i){return w==null?null:esc(fmt(w))+(x.e.reps[i]!=null?" x "+x.e.reps[i]:"")}).filter(Boolean).join(" &middot; ");
+        return "<tr><td>"+esc(fmtDate(x.date))+(prs[x.date]?'<br><span class="prbadge" style="margin:4px 0 0">\u2605 PR</span>':"")+'</td><td class="m">'+sets+'</td><td class="m">'+esc(r1(x.top))+"</td></tr>";
+      }).join("")+"</tbody></table></div>";
+  }
+  function runProgHtml(){
+    if(!state.runs.length)return '<p class="empty">'+Tr("No runs logged yet. Add your first run under Running.","Ingen løb logget endnu. Tilføj dit første løb under Løb.")+"</p>";
+    var rs=runsIn();if(!rs.length)return '<p class="empty">'+Tr("No runs in this period. Choose a longer period above.","Ingen løb i perioden. Vælg en længere periode ovenfor.")+"</p>";
+    var km=0,sec=0,cnt=[0,0,0,0,0];rs.forEach(function(r){km+=r.km;sec+=r.sec;cnt[bandOf(r.km)]++});
+    var b=runBand!=null&&cnt[runBand]?runBand:topBand(rs),pts=rs.filter(function(r){return bandOf(r.km)===b}).map(function(r){return {date:r.date,top:paceOf(r.km,r.sec)}}),st=function(v,l){return '<div class="stat"><b>'+v+"</b><span>"+l+"</span></div>"},ttl=Tr("Pace, minutes per km. When the line goes up, you are faster.","Tempo, minutter pr. km. Når linjen går op, er du hurtigere.");
+    return '<div class="bwstats">'+st(rs.length,Tr("Runs","Løb"))+st(r1(km),Tr("Total km","Km i alt"))+st(fmtPace(sec/km),Tr("Avg pace /km","Gns. tempo /km"))+"</div>"+
+      '<div class="chartbox"><span class="best">'+Tr("Km per week. The pale bar is this week.","Km pr. uge. Den lyse søjle er denne uge.")+"</span>"+kmSvg(kmWeeks(rs))+"</div>"+
+      '<div class="f"><label for="runBand">'+Tr("Compare pace on runs of","Sammenlign tempo på løb på")+'</label><select id="runBand">'+cnt.map(function(c,i){return c?'<option value="'+i+'"'+(i===b?" selected":"")+">"+bandTxt(i)+" ("+c+")</option>":""}).join("")+"</select></div>"+
+      (pts.length>1?'<div class="chartbox"><span class="best">'+ttl+"</span>"+chartSvg(pts,fmtPace,ttl,null,true)+"</div>":'<p class="note">'+Tr("Log another run of this length to see your pace trend.","Log endnu et løb på denne distance for at se udviklingen i dit tempo.")+"</p>");
+  }
+  var progOpen=false;
+  function renderProg(){
+    var tabs=progTabs(),names=progNames(),tr=progTrends(names),body=$("#progBody");
+    if(!tabs.some(function(t){return t[0]===state.progTab}))state.progTab="strength";
+    var cur=state.progTab;
+    body.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+progOverview(tabs,tr)+
+      (tabs.length>1?'<div class="subtabs" id="progTabs" role="tablist" aria-label="'+Tr("Progress","Fremskridt")+'">'+tabs.map(function(t){return '<button class="subtab" role="tab" type="button" data-pt="'+t[0]+'" aria-selected="'+(t[0]===cur)+'">'+t[1]+"</button>"}).join("")+"</div>":"")+
+      (cur==="run"?runProgHtml():cur==="weight"?bwHtml():strengthHtml(names,tr))+"</div>";
+  }
+  $("#progBody").addEventListener("change",function(ev){
+    var t=ev.target,v=t.value;
+    if(t.id==="progWk")progWk=+v;else if(t.id==="progSel")state.progEx=v;else if(t.id==="runBand")runBand=+v;else return;
+    renderProg();var f=$("#"+t.id);if(f)f.focus({preventScroll:true});
+  });
+  $("#progBody").addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-pt],[data-pex],summary");if(!b)return;
+    if(b.tagName==="SUMMARY"){progOpen=!b.parentNode.open;return}
+    var row=b.classList.contains("ovrow");
+    if(b.dataset.pex){state.progEx=b.dataset.pex;progOpen=false;renderProg();$("#progSel").focus({preventScroll:true});$("#progSel").scrollIntoView({block:"start"});return}
+    state.progTab=b.dataset.pt;renderProg();
+    if(row)$("#progTabs").scrollIntoView({block:"start",behavior:"smooth"});
+  });
+  document.addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-seeprog]");if(!b)return;
+    state.progTab=b.dataset.seeprog;setTab("prog");window.scrollTo(0,0);
+  });
 
   /* ---------- Running tab ---------- */
   function parseTime(str){
@@ -2725,15 +2851,6 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   });
   function renderRunLog(){
     var runs=state.runs.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
-    var totKm=0,totSec=0;runs.forEach(function(r){totKm+=r.km;totSec+=r.sec});
-    $("#runSumN").textContent=runs.length;
-    $("#runSumKm").textContent=(Math.round(totKm*10)/10).toLocaleString(LOC,{maximumFractionDigits:1});
-    $("#runSumPace").textContent=runs.length?fmtPace(totSec/totKm):"-";
-    var chart=$("#runChart");
-    if(runs.length>=2){
-      var pts=runs.map(function(r){return {date:r.date,top:paceOf(r.km,r.sec)}});
-      chart.innerHTML=Tr('<div class="chartbox"><span class="best">Pace per run, minutes per km. Lower is faster.</span>','<div class="chartbox"><span class="best">Tempo pr. løb, minutter pr. km. Lavere er hurtigere.</span>')+chartSvg(pts,fmtPace,Tr("Pace per run","Tempo pr. løb"))+"</div>";
-    }else chart.innerHTML=runs.length?Tr('<p class="note">Log another run to see your pace trend.</p>','<p class="note">Log endnu et løb for at se udviklingen i dit tempo.</p>'):"";
     var host=$("#runHist");
     if(!runs.length){host.innerHTML=Tr('<p class="empty">No runs logged yet. Add your first run above.</p>','<p class="empty">Ingen løb logget endnu. Tilføj dit første løb ovenfor.</p>');updateLogBtn();return}
     host.innerHTML=runs.slice().reverse().slice(0,200).map(function(r){
@@ -3380,6 +3497,8 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     $("#tdQual").disabled=!state.loaded;
     if(ae!==$("#tdGoal"))$("#tdGoal").value=state.stepGoal!=null?state.stepGoal:"";
     $("#tdGoal").disabled=!state.loaded;
+    /* weight: one neutral colour, a full bar only means it is filled in today; the number is never judged */
+    stepRow+='<div class="row"><span class="k">'+Tr("Weight","Vægt")+'</span><div class="bar" aria-hidden="true"><i style="width:'+(e.bw!=null?100:0)+'%;background:var(--muted)"></i></div><span class="v">'+(e.bw!=null?esc(fmt(e.bw))+" kg":Tr("not filled in","ikke udfyldt"))+'</span></div>';
     var food=secOn("food"),h=!food?waterRow+stepRow:tdBar(Tr("Calories","Kalorier"),t.k,P.kcal,"kcal",false,"cap")+tdBar("Protein",t.p,P.protein,"g",false,"up")+tdBar(Tr("Carbs","Kulhydrat"),t.c,P.carbs,"g",false,"cap")+tdBar(Tr("Fat","Fedt"),t.f,P.fat,"g",false,"cap")+waterRow+stepRow;
     if(food)h+='<p class="cap">'+(items.length?items.length+(items.length===1?Tr(" food"," fødevare"):Tr(" foods"," fødevarer"))+Tr(" logged"," logget"):Tr("No food logged","Ingen mad logget"))+(ep.period?Tr(" &middot; macro target "," &middot; makromål ")+esc(fmtDate(ep.period.from))+Tr(" to "," til ")+esc(fmtDate(ep.period.to)):Tr(" &middot; no macro target for this day, set one under Food"," &middot; intet makromål for denne dag, angiv et under Mad"))+'</p>';
     if(state.stepGoal&&sv>=state.stepGoal)h+=Tr('<p class="cap">Step target reached.</p>','<p class="cap">Skridtmål nået.</p>');
@@ -3498,7 +3617,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   $("#tdSleepH").addEventListener("input",sleepIn);$("#tdSleepM").addEventListener("input",sleepIn);
   $("#tdSleepM").addEventListener("change",function(){var e=tdEntry(tdDate);if(e.sleep!=null){$("#tdSleepH").value=Math.floor(e.sleep/60);$("#tdSleepM").value=e.sleep%60}});
   $("#tdNote").addEventListener("input",function(){tdSave("note",this.value?this.value.slice(0,4000):null)});
-  $("#tdBw").addEventListener("input",function(){var v=num(this.value);tdSave("bw",v>0&&v<=500?Math.round(v*10)/10:null)});
+  $("#tdBw").addEventListener("input",function(){var v=num(this.value);tdSave("bw",v>0&&v<=500?Math.round(v*10)/10:null);renderToday()});
   $("#tdWater").addEventListener("input",function(){var v=num(this.value);tdSave("water",v>0&&v<=20?Math.round(v*10)/10:null);renderToday()});
 
   /* ---------- scan a nutrition label: photo -> Claude reads per-100 g values -> fills the form, you name it and save ---------- */
@@ -3623,7 +3742,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   }
   $("#macSel").addEventListener("change",function(){macSelId=this.value;renderMacro()});
 
-  var SECS={train:{name:Tr("Training","Træning"),tabs:["log","plan","prog","saved"]},food:{name:Tr("Food","Mad"),tabs:["lib","macro","svfood"]},run:{name:Tr("Running","Løb"),tabs:["run"]},day:{name:Tr("Daily Tracker","Daglig tracker"),tabs:["today"]},week:{name:Tr("Weekly Overview","Ugeoversigt"),tabs:["week"]},guide:{name:Tr("Exercise guide","Øvelsesguide"),tabs:["guide"]},data:{name:Tr("Settings","Indstillinger"),tabs:["data"]}};
+  var SECS={train:{name:Tr("Training","Træning"),tabs:["log","plan","saved"]},prog:{name:Tr("Progress Tracker","Fremskridt"),tabs:["prog"]},food:{name:Tr("Food","Mad"),tabs:["lib","macro","svfood"]},run:{name:Tr("Running","Løb"),tabs:["run"]},day:{name:Tr("Daily Tracker","Daglig tracker"),tabs:["today"]},week:{name:Tr("Weekly Overview","Ugeoversigt"),tabs:["week"]},guide:{name:Tr("Exercise guide","Øvelsesguide"),tabs:["guide"]},data:{name:Tr("Settings","Indstillinger"),tabs:["data"]}};
   /* each tab: its button and its pane */
   var TABS={plan:["tabPlan","paneCreate"],log:["tabLog","paneLog"],prog:["tabProg","paneProg"],saved:["tabSaved","paneSaved"],lib:["tabLib","paneLib"],svfood:["tabSvFood","paneSvFood"],macro:["tabMacro","paneMacro"],run:["tabRun","paneRun"],today:["tabDay","today"],week:["tabWeek","paneWeek"],guide:["tabGuide","paneGuide"],data:["tabData","paneData"]};
   var lastTab={};
@@ -3674,6 +3793,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   function applySettings(){
     Object.keys(SECS).forEach(function(k){var b=$('#home [data-go="'+k+'"]');if(b)b.hidden=!secOn(k)});
     $("#wkIntro").textContent=secOn("food")?Tr("Open a day to pick its workout and food choices. Each week has its own plan: use the arrows to plan ahead or look back.","Åbn en dag for at vælge dens træning og mad. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage."):Tr("Open a day to pick its workout. Each week has its own plan: use the arrows to plan ahead or look back.","Åbn en dag for at vælge dens træning. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage.");
+    $("#list").classList.toggle("noinfo",!state.info);   /* hidden with CSS, so a change from another device never redraws a set being typed */
     renderSettings();
   }
   /* redraw what the settings touch, after a change here or on another device */
@@ -3681,7 +3801,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     pickAll=false;applySettings();pickers.forEach(function(x){x.rebuild()});renderGuide();
     if(!state.loaded)return;
     if(autoAddPlanned())renderFood();
-    renderToday();renderWeek();renderTodayCard();
+    renderToday();renderWeek();renderTodayCard();if(state.view==="prog")renderProg();
   }
   function renderSettings(){
     var d=state.loaded?"":" disabled",p=state.place||"both";
@@ -3694,7 +3814,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     $("#setGearChips").innerHTML=GEAR.map(function(g){return '<button class="chip" type="button" data-setg="'+g[0]+'" aria-pressed="'+(state.gear.indexOf(g[0])>=0)+'"'+d+">"+Tr(g[1],g[2])+"</button>"}).join("");
     var n=0;GROUPS.forEach(function(g){LIB[g].forEach(function(x){if(exFits(x))n++})});
     $("#setCount").textContent=n+Tr(" exercises fit. Exercises without equipment are always included."," øvelser passer. Øvelser uden udstyr er altid med.");
-    renderLevel();
+    renderLevel();$("#setInfo").checked=state.info;$("#setInfo").disabled=!state.loaded;
     $("#setSecs").innerHTML=OFFABLE.map(function(k){return '<label class="setrow"><span>'+esc(SECS[k].name)+'</span><input type="checkbox" role="switch" data-sets="'+k+'"'+(secOn(k)?" checked":"")+d+"></label>"}).join("");
   }
   $("#paneData").addEventListener("click",function(ev){
@@ -3704,6 +3824,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     else{var g=b.dataset.setg,i=state.gear.indexOf(g);if(i<0)state.gear.push(g);else state.gear.splice(i,1);sel='[data-setg="'+g+'"]'}
     touch("prefs");settingsChanged();var f=$("#paneData "+sel);if(f)f.focus({preventScroll:true});
   });
+  $("#setInfo").addEventListener("change",function(){if(!state.loaded)return;state.info=this.checked;touch("prefs");applySettings()});
   $("#setSecs").addEventListener("change",function(ev){
     var k=ev.target.dataset.sets;if(!k||!state.loaded)return;
     state.off=state.off.filter(function(x){return x!==k});if(!ev.target.checked)state.off.push(k);
@@ -3754,7 +3875,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     function say(t){msg.textContent=t;msg.hidden=false}
     var d=new Date(),pad=function(n){return(n<10?"0":"")+n};
     var stamp=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-    var text=JSON.stringify({app:"My Fitness",exported:d.toISOString(),sessions:state.sessions,custom:state.custom,stepGoal:state.stepGoal,hidden:state.hidden,place:state.place,gear:state.gear,off:state.off,program:state.program,plans:state.plans,runPlan:state.runPlan,runs:state.runs,food:state.food,daily:state.daily,foodPlan:state.foodPlan,foodLib:state.foodLib,week:state.week},null,1);
+    var text=JSON.stringify({app:"My Fitness",exported:d.toISOString(),sessions:state.sessions,custom:state.custom,stepGoal:state.stepGoal,hidden:state.hidden,place:state.place,gear:state.gear,off:state.off,info:state.info,program:state.program,plans:state.plans,runPlan:state.runPlan,runs:state.runs,food:state.food,daily:state.daily,foodPlan:state.foodPlan,foodLib:state.foodLib,week:state.week},null,1);
     var name="my-fitness-backup-"+stamp+".json";
     function viaDownload(){
       var u=window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null);
@@ -3813,7 +3934,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     if(d.foodLib){state.foodLib=d.foodLib;touch("foodlib")}
     if(d.week){Object.keys(d.week.weeks).forEach(function(k){state.week.weeks[k]=d.week.weeks[k]});touch("weekplan")}
     if(Array.isArray(r.custom)){state.custom=cleanCustom(r.custom);
-      state.hidden=cleanHidden(r.hidden);state.stepGoal=cleanGoal(r.stepGoal);if(Array.isArray(r.off))setIn(r);touch("prefs");applySettings()}
+      state.hidden=cleanHidden(r.hidden);state.stepGoal=cleanGoal(r.stepGoal);if(Array.isArray(r.off)){var keep=state.info;setIn(r);if(typeof r.info!=="boolean")state.info=keep}touch("prefs");applySettings()}
     state.editId=null;
     pickers.forEach(function(x){x.rebuild()});
     renderPlan();renderLog();renderSaved();renderRunPlan();renderRunLog();renderFood();renderLib();renderWeek();renderTodayCard();
@@ -4402,6 +4523,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   $("#gList").addEventListener("click",function(ev){var b=ev.target.closest("[data-gx]");if(b)gOpenEx(b.getAttribute("data-gx"))});
   $("#gPlanBtn").addEventListener("click",function(){var id=$("#gPlanSel").value,P=planById(id);if(P){gPlanDay=-1;gOpenPlan(P,id)}});
   /* Create Workout: the i on each exercise, and the whole plan */
+  $("#list").addEventListener("click",function(ev){var b=ev.target.closest("[data-act=info]");if(b)gOpenEx(b.getAttribute("data-n"))});
   $("#planList").addEventListener("click",function(ev){var b=ev.target.closest("[data-act=pinfo]");if(b)gOpenEx(b.getAttribute("data-n"))});
   $("#planTrains").addEventListener("click",function(){gPlanDay=-1;gOpenPlan(curProg(),state.editId||"__prog")});
 
@@ -4609,7 +4731,6 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     s+='<text class="ax" x="'+(W-R)+'" y="'+(H-10)+'" text-anchor="end">'+esc(shortDate(ymd(new Date(t1))))+'</text>';
     return s+'</svg>';
   }
-  var bwRange=56;
   function bwHtml(){
     var list=allBw();
     if(!list.length)return Tr('<p class="empty">No weight yet. Enter today\u2019s weight in the Daily Tracker and your trend shows up here.</p>','<p class="empty">Ingen vægt endnu. Indtast dagens vægt i den daglige tracker, så vises din udvikling her.</p>');
@@ -4618,12 +4739,11 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var delta=function(a,b){var d=Math.round((a-b)*10)/10;return (d>0?"+":d<0?"\u2212":"")+fmt(Math.abs(d))+" kg"};
     var d1=tw&&lw?Math.round((tw.avg-lw.avg)*10)/10:null;
     var d2=list.length>1?Math.round((latest.kg-list[0].kg)*10)/10:null;
-    var box=function(b,lbl,sub,cls){return '<div class="stat"><b'+(cls?' class="'+cls+'"':'')+'>'+b+'</b><span>'+lbl+'</span><small>'+esc(sub||"")+'</small></div>'};
+    var box=function(b,lbl,sub){return '<div class="stat"><b>'+b+'</b><span>'+lbl+'</span><small>'+esc(sub||"")+'</small></div>'};
     var h='<div class="bwstats">'+box(esc(fmt(latest.kg)),Tr("Latest kg","Seneste kg"),fmtDate(latest.date))+
       box(tw?esc(fmt(Math.round(tw.avg*10)/10)):"&ndash;",Tr("Avg this week","Gns. denne uge"),tw?tw.n+(tw.n===1?Tr(" weigh-in"," vejning"):Tr(" weigh-ins"," vejninger")):Tr("no weigh-in yet","ingen vejning endnu"))+
-      box(d1==null?"&ndash;":esc(delta(tw.avg,lw.avg)),Tr("vs last week","ift. sidste uge"),d1==null?Tr("needs both weeks","kræver begge uger"):Tr("weekly averages","ugegennemsnit"),d1==null?"":(d1>0?"up":d1<0?"down":""))+'</div>';
-    h+=Tr('<div class="f"><label for="bwRange">Period</label><select id="bwRange">','<div class="f"><label for="bwRange">Periode</label><select id="bwRange">')+[[28,Tr("Last 4 weeks","Seneste 4 uger")],[56,Tr("Last 8 weeks","Seneste 8 uger")],[112,Tr("Last 16 weeks","Seneste 16 uger")],[0,Tr("Everything","Alt")]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===bwRange?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>';
-    h+=Tr('<div class="chartbox"><span class="best">The dots are weigh-ins, and the line is the 7-day average','<div class="chartbox"><span class="best">Prikkerne er vejninger, linjen er gennemsnittet over 7 dage')+(d2!=null?" &middot; "+esc(delta(latest.kg,list[0].kg))+Tr(" since first"," siden første"):"")+'</span>'+bwChartSvg(list,bwRange)+'</div>';
+      box(d1==null?"&ndash;":esc(delta(tw.avg,lw.avg)),Tr("vs last week","ift. sidste uge"),d1==null?Tr("needs both weeks","kræver begge uger"):Tr("weekly averages","ugegennemsnit"))+'</div>';
+    h+=Tr('<div class="chartbox"><span class="best">The dots are weigh-ins, and the line is the 7-day average','<div class="chartbox"><span class="best">Prikkerne er vejninger, linjen er gennemsnittet over 7 dage')+(d2!=null?" &middot; "+esc(delta(latest.kg,list[0].kg))+Tr(" since first"," siden første"):"")+'</span>'+bwChartSvg(list,progWk*7)+'</div>';
     h+=Tr('<div class="tablewrap"><table><thead><tr><th>Week</th><th>Avg kg</th><th>+/- kg</th></tr></thead><tbody>','<div class="tablewrap"><table><thead><tr><th>Uge</th><th>Gns. kg</th><th>+/- kg</th></tr></thead><tbody>')+
       weeks.slice().reverse().slice(0,12).map(function(w,i){
         var prev=weeks[weeks.length-1-i-1],ch=prev?Math.round((w.avg-prev.avg)*10)/10:null;
@@ -4631,7 +4751,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       }).join("")+'</tbody></table></div>';
     return h;
   }
-  function renderBw(){if(state.progTab==="weight"&&$("#paneProg")&&!$("#paneProg").hidden)renderProg()}
+  function renderBw(){if($("#paneProg")&&!$("#paneProg").hidden)renderProg()}
 
   /* ---------- Today card on the Menu ---------- */
   var todayFoodMsg="",todayWoArmed=false,todayWoTimer=null;
@@ -4929,7 +5049,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       else{
         if(planChanged||plansChanged)renderPlan();
         if(plansChanged&&state.tab==="saved")renderSaved();
-        if(runChanged){renderRunPlan();renderRunLog()}
+        if(runChanged){renderRunPlan();renderRunLog();if(state.tab==="prog")renderProg()}
         if(foodChanged){renderFood();renderLib()}
         if(foodChanged||weekChanged||plansChanged||planChanged)renderWeek();
         if(foodChanged||dailyChanged)renderToday();
