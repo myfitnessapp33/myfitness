@@ -51,7 +51,7 @@
         '<div class="panel" style="width:min(100%,380px);gap:14px;padding:22px 20px;background:var(--surface,#fff)">' +
         '<h1 style="margin:0;font:700 34px var(--display,sans-serif);letter-spacing:.03em;text-transform:uppercase">My Fitness</h1>' +
         '<p class="note" style="margin:0">' + T("Sign in to open your training log. Your data is saved in your own private space and syncs between your phone and computers.",
-          "Log ind for at åbne din træningslog. Dine data gemmes i dit eget private område og synkroniseres mellem din telefon og computere.") + '</p>' +
+          "Log ind for at åbne din træningslog. Dine data gemmes i dit eget private område og synkroniseres mellem din telefon og dine computere.") + '</p>' +
         '<button class="btn primary" id="mfSignIn" type="button" style="width:100%">' + T("Sign in with Google", "Log ind med Google") + '</button>' +
         '<p class="note" id="mfGateMsg" role="status" style="margin:0" hidden></p>' +
         '<p class="note" style="margin:0;font-size:12px">' + T("Stored with Google Firebase in the EU (Stockholm). Only you can read your data. You can export it or delete your account at any time under Settings.",
@@ -106,7 +106,7 @@
   }
   function encode(obj) {
     var j = JSON.stringify(obj == null ? null : obj);
-    if (j.length > 900000) throw new Error(T("This item is too big to save.", "Dette er for stort til at gemme."));
+    if (j.length > 900000) throw new Error(T("This item is too big to save.", "Dette er for stort til at blive gemt."));
     return { j: j };
   }
   function withTimeout(p) {
@@ -211,7 +211,7 @@
       '<p class="note" style="margin:0" id="mfWho"></p>' +
       '<div class="row"><button class="btn" id="mfSignOut" type="button">' + T("Sign out", "Log ud") + '</button></div>' +
       '<p class="note" style="margin:0">' + T("Delete my account removes all your data in My Fitness for good. Export a backup first if you want to keep it.",
-        "Slet min konto fjerner alle dine data i My Fitness for altid. Eksportér en backup først, hvis du vil beholde dem.") + '</p>' +
+        "Når du sletter din konto, forsvinder alle dine data i My Fitness for altid. Eksportér en backup først, hvis du vil beholde dem.") + '</p>' +
       '<div class="row"><button class="btn" id="mfDelete" type="button" style="color:var(--bad)">' + T("Delete my account", "Slet min konto") + '</button></div>' +
       '<p class="note" id="mfAccMsg" role="status" style="margin:0" hidden></p>';
     p.querySelector("#mfWho").textContent = T("Signed in as ", "Logget ind som ") + who;
