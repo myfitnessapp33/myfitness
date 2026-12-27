@@ -61,6 +61,7 @@ public class RestActivity extends Activity {
         over.setFormat("+%s");
         over.setTextColor(Color.WHITE);
         over.setTextSize(34);
+        over.setGravity(Gravity.CENTER);
         over.setPadding(0, dp(20), 0, dp(36));
         over.start();
         box.addView(over);
