@@ -2,11 +2,18 @@
    python3 tools/build_www.py   (run in android-app/; "npm run www" bundles dist/ first)
    Same app as the web version, with three differences: native.js instead of the service worker (pwa.js),
    the Android bundle of fb.js, and the rest timer added to the Workout tab."""
-import os, shutil
+import gzip, os, shutil
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ROOT=os.path.dirname(HERE);W=os.path.join(HERE,"www")
 shutil.rmtree(W,ignore_errors=True);os.makedirs(W)
 for f in ("adapter.js","label-ocr.js","fonts.css","bg.webp"): shutil.copy(os.path.join(ROOT,f),W)
 for d in ("art","fonts","icons","ocr"): shutil.copytree(os.path.join(ROOT,d),os.path.join(W,d))
+# Android's build tool unpacks .gz files and drops the ending, so Scan label got a 404. They go in unpacked instead.
+for n in ("eng","dan"):
+    g=os.path.join(W,"ocr",n+".traineddata.gz")
+    with gzip.open(g,"rb") as i, open(g[:-3],"wb") as o: shutil.copyfileobj(i,o)
+    os.remove(g)
+l=os.path.join(W,"label-ocr.js"); t=open(l,encoding="utf-8").read(); assert t.count("gzip: true")==1
+open(l,"w",encoding="utf-8").write(t.replace("gzip: true","gzip: false"))
 for f in ("fb.js","native.js"): shutil.copy(os.path.join(HERE,"dist",f),W)
 s=open(os.path.join(ROOT,"index.html"),encoding="utf-8").read()
 def once(a,b):
@@ -95,5 +102,7 @@ once('''  if(!use){startLocal()}
 ''','''  if(use)use("rest").then(function(r){restSvc=r||null;if(!rest.end&&!rest.over){$("#restBox").innerHTML="";renderRest()}}).catch(function(){});
   if(!use){startLocal()}
 ''')
+once('Tr("Pick a photo of the label, with the nutrition table filling the frame.","Vælg et foto af etiketten, hvor næringstabellen fylder billedet.")',
+     'Tr("Take a photo of the label, with the nutrition table filling the frame.","Tag et foto af etiketten, hvor næringstabellen fylder billedet.")')
 open(os.path.join(W,"index.html"),"w",encoding="utf-8").write(s)
 print("www ready")
