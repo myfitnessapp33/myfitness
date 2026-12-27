@@ -1,0 +1,14 @@
+name: Safari engine test (temporary)
+on: {push: {branches: [ios-test], paths-ignore: ['results/**']}}
+permissions: {contents: write}
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          pip install -q playwright; python3 -m playwright install --with-deps webkit > /dev/null 2>&1
+          mkdir -p results; cd t/tools
+          for x in nav settings level week; do echo "## $x"; timeout 400 python3 ${x}_test.py $PWD/../app.html 2>&1 | grep -E "^FAIL|passed|Error" ; done > ../../results/wk.txt || true
+          cd ../..; git config user.name Claude; git config user.email noreply@anthropic.com; git add -f results; git commit -qm results; git push origin HEAD:ios-test
