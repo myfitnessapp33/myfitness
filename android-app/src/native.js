@@ -12,6 +12,7 @@ const T = (en, da) => (DA ? da : en);
    (MainActivity.java) and fills the screen when the phone is locked. LocalNotifications is only used to ask for the two permissions.
    Calls run one after another, so a quick Stop can't lose to a slow Start. */
 const Rest = registerPlugin("Rest");
+const Label = registerPlugin("Label");
 let queue = Promise.resolve(), asked = false;
 const next = (f) => (queue = queue.then(f).catch((e) => { console.warn("rest timer", e); }));
 async function allowed() {
@@ -33,6 +34,11 @@ const rest = {
 
 window.__mfNative = {
   rest,
+  /* Scan label: the text on a photo, read by Google's reader on the phone (LabelPlugin) -> [{ t, p }] */
+  readText: async (blob) => {
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+    return (await Label.read({ jpeg: url.slice(url.indexOf(",") + 1) })).lines;
+  },
   signIn: async () => {
     const r = await FirebaseAuthentication.signInWithGoogle();
     const t = r && r.credential && r.credential.idToken;

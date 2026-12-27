@@ -241,8 +241,62 @@
   }
   /* [image mode, speck size to remove, Tesseract page layout]: tried in this order until the numbers add up */
   var PASSES = [[0, 0, "6"], [1, 40, "6"], [2, 40, "6"], [2, 40, "4"], [1, 40, "4"], [2, 90, "6"]];
+  /* The Android app has a better reader (native.js readText): pieces of text with their corners. Pieces that lie on one line of the
+     label are put back together, also when the photo is tilted or turned, or the packet is round. */
+  function rowsFrom(lines) {
+    var L = lines.map(function (l) { return { t: l.t, p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
+      .filter(function (l) { return l.t && l.len > 0; });
+    if (!L.length) return "";
+    var sx = 0, sy = 0; L.forEach(function (l) { sx += Math.cos(l.a) * l.len; sy += Math.sin(l.a) * l.len; });
+    var a = Math.atan2(sy, sx), c = Math.cos(a), s = Math.sin(a);
+    L.forEach(function (l) {
+      function X(i) { return l.p[i] * c + l.p[i + 1] * s; } function Y(i) { return l.p[i + 1] * c - l.p[i] * s; }
+      l.x1 = (X(0) + X(6)) / 2; l.x2 = (X(2) + X(4)) / 2; l.y1 = (Y(0) + Y(6)) / 2; l.y2 = (Y(2) + Y(4)) / 2;
+      l.h = Math.hypot(l.p[6] - l.p[0], l.p[7] - l.p[1]) || 1; l.k = (l.y2 - l.y1) / Math.max(1, l.x2 - l.x1);
+    });
+    L.sort(function (p, q) { return p.x1 - q.x1; });
+    var rows = [];
+    L.forEach(function (l) {
+      var best = null;
+      rows.forEach(function (r) {
+        var e = r[r.length - 1], gap = l.x1 - e.x2, h = Math.min(e.h, l.h);
+        if (gap < -h) return;
+        /* where the two would meet halfway, following the slope of each (short pieces have no reliable slope) */
+        var ke = e.x2 - e.x1 > 3 * e.h ? e.k : 0, kl = l.x2 - l.x1 > 3 * l.h ? l.k : ke;
+        var d = Math.abs((e.y2 + ke * gap / 2) - (l.y1 - kl * gap / 2));
+        if (d < 0.62 * h && (!best || d < best.d)) best = { d: d, r: r };
+      });
+      if (best) best.r.push(l); else rows.push([l]);
+    });
+    rows.sort(function (p, q) { return p[0].y1 - q[0].y1; });
+    return rows.map(function (r) { return r.map(function (l) { return l.t; }).join("  "); }).join("\n");
+  }
+  function toJpeg(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("no photo")); }, "image/jpeg", 0.92); }); }
+  /* the photo as it is, then with more contrast, then black on white (dark print, light print) */
+  function readNative(N, blob) {
+    var got = [], texts = [], ways = [null, [0, 0], [1, 0], [2, 0]];
+    function next(i) {
+      return (ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
+        var txt = rowsFrom(lines); texts.push(txt); got.push(collect(txt));
+        var d = decide(got, texts.join("\n----\n")); d._passes = i + 1; d._native = true;
+        return sure(d) || i + 1 >= ways.length ? d : next(i + 1);
+      });
+    }
+    return next(0);
+  }
+  function notFound(out, da) {
+    if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
+    return out;
+  }
   /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
+    var N = window.__mfNative;
+    if (N && N.readText && !window.__mfOldReader) return readNative(N, blob).then(function (d) { return notFound(d, da); }, function (e) {
+      console.warn("label reader", e); return readTesseract(blob, da);   /* the old reader is the spare one */
+    });
+    return readTesseract(blob, da);
+  };
+  function readTesseract(blob, da) {
     var w, got = [], texts = [];
     function next(i) {
       return readText(w, blob, PASSES[i]).then(function (txt) {
@@ -252,10 +306,8 @@
       });
     }
     return getWorker().then(function (wk) { w = wk; return next(0); })
-      .then(function (out) {
-        if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
-        return out;
-      });
-  };
+      .then(function (out) { return notFound(out, da); });
+  }
+  window.mfLabelRows = rowsFrom;
   window.mfLabelParse = parse;   /* for tests */
 })();
