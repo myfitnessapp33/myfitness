@@ -248,7 +248,9 @@
   var ROWNAME = /energi|energy|k[ck]al\b|fedt|fett|\bfat\b|rasva|hydrat|hiili|sukker|socker|sugar|pr[o0]te|salt|suola|fib|satur|mætt|maett|mätt|stivelse|starch|polyol|natrium|sodium/i;
   function isValue(t) { return /\d/.test(t) && t.replace(/k\s*[jc]\w*|\b(mg|ml|g|q)\b|\d+\s*[gq]\b|kJ|kcal/gi, "").replace(/[^a-zæøåäö]/gi, "").length <= 1; }
   function rowsFrom(lines) {
-    var L = lines.map(function (l) { return { t: l.t, p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
+    /* "2563 k]/61 keal", "769 ki/l86 kcal": the units and a 1 misread */
+    function units(t) { return String(t || "").replace(/(\d\s*)k[\]\[iIl1](?=[^a-z]|$)/g, "$1kJ").replace(/k\s*[ce]a[l1I]?(?![a-z])/gi, "kcal").replace(/\/\s*[lI](?=\d)/g, "/1"); }
+    var L = lines.map(function (l) { return { t: units(l.t), p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
       .filter(function (l) { return l.t && l.len > 0; });
     if (!L.length) return "";
     var sx = 0, sy = 0; L.forEach(function (l) { sx += Math.cos(l.a) * l.len; sy += Math.sin(l.a) * l.len; });
@@ -336,15 +338,21 @@
       return (ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
         var txt = rowsFrom(lines); texts.push(txt); got.push(collect(txt));
         var d = decide(got, texts.join("\n----\n")); d._passes = i + 1; d._native = true;
-        return sure(d) || i + 1 >= ways.length ? d : next(i + 1);
+        return (sure(d) && !kjOff(d)) || i + 1 >= ways.length ? d : next(i + 1);
       });
     }
     return next(0);
   }
+  /* the label prints the energy twice: kJ is 4.184 x kcal. No kJ number on the label that matches = the kcal was misread */
+  function kjOff(out) {
+    var all = [], re = /(\d{1,2}[. ]\d{3}|\d+)\s*k\s*j/gi, m, t = String(out._text || "");
+    while ((m = re.exec(t))) all.push(parseInt(m[1].replace(/\D/g, ""), 10));
+    return all.length > 0 && !all.some(function (v) { var r = v / out.kcal; return r > 3.8 && r < 4.6; });
+  }
   function hint(out, da) {   /* Android app: say it when the answer can't be trusted */
     var miss = out.protein == null || out.carbs == null || out.fat == null || out.kcal == null;
     if (!out.found || miss) out.note = da ? "Er der genskin på etiketten, så vip pakken, til det er væk, og tag et nyt foto." : "If the label is shiny, tilt the packet until the shine is gone and take a new photo.";
-    else if (out._fit == null || out._fit >= 0.15) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
+    else if (out._fit == null || out._fit >= 0.15 || kjOff(out)) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
     return out;
   }
   function notFound(out, da) {
@@ -372,6 +380,6 @@
       .then(function (out) { return notFound(out, da); });
   }
   window.mfLabelRows = rowsFrom;
-  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, ""); if (sure(d)) break; } return hint(d, false); };   /* for tests */
+  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, raws.slice(0, i + 1).map(rowsFrom).join("\n")); if (sure(d) && !kjOff(d)) break; } return hint(d, false); };   /* for tests */
   window.mfLabelParse = parse;   /* for tests */
 })();
