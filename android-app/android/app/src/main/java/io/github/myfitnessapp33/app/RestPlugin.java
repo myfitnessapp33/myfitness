@@ -6,11 +6,14 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.SystemClock;
+import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.time.Instant;
 
 /** The rest timer's alarm: RestReceiver runs at the end time, also with the screen off. Texts come from src/native.js. */
 @CapacitorPlugin(name = "Rest")
@@ -51,7 +54,8 @@ public class RestPlugin extends Plugin {
 
     /**
      * The time left, on the lock screen and at the top of the screen. Android counts it down itself, so the app doesn't have to run.
-     * From Android 16 it asks to be a Live Update (first on the lock screen, countdown in the status bar).
+     * Android 17: MetricStyle, the countdown as a big number, as a Live Update (first on the lock screen, also in the status bar).
+     * Older: our own layout with a big countdown (Live Updates allow no layouts, and their countdown is tiny there).
      */
     private void showLeft(Context c, PluginCall call, long end) {
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -64,13 +68,27 @@ public class RestPlugin extends Plugin {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setShowWhen(true)
-            .setWhen(end)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
-            .setRequestPromotedOngoing(true)
+            .setShowWhen(false)
             .setTimeoutAfter(end - System.currentTimeMillis() + 60000) // never left behind if the alarm doesn't come
             .setContentIntent(PendingIntent.getActivity(c, 13, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        if (Build.VERSION.SDK_INT >= 37) {
+            b.setStyle(
+                new NotificationCompat.MetricStyle()
+                    .addMetric(
+                        new NotificationCompat.Metric(
+                            NotificationCompat.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(end), NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER),
+                            call.getString("leftBody", "")
+                        )
+                    )
+                    .setCriticalMetric(0)
+            ).setRequestPromotedOngoing(true);
+        } else {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.rest_left);
+            v.setChronometer(R.id.left, SystemClock.elapsedRealtime() + end - System.currentTimeMillis(), null, true);
+            v.setChronometerCountDown(R.id.left, true);
+            v.setTextViewText(R.id.label, call.getString("leftBody", ""));
+            b.setStyle(new NotificationCompat.DecoratedCustomViewStyle()).setCustomContentView(v);
+        }
         c.getSystemService(NotificationManager.class).notify(LEFT_ID, b.build());
     }
 
