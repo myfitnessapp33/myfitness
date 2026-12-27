@@ -7,24 +7,17 @@ import { Share } from "@capacitor/share";
 
 const DA = (() => { try { return localStorage.getItem("liftlog-lang-v1") === "da"; } catch (e) { return false; } })();
 const T = (en, da) => (DA ? da : en);
-const REST_ID = 1, CHANNEL = "rest-1";
+const REST_ID = 1, CHANNEL = "rest-2";
 
-/* Rest timer: one notification planned at the end time, on a channel that vibrates and plays a silent sound.
+/* Rest timer: one notification planned at the end time, on the channel rest-2 (made in MainActivity.java: eight long buzzes, silent sound).
    Android delivers it with the screen off. Calls run one after another, so a quick Stop can't lose to a slow Start. */
 let queue = Promise.resolve();
 const next = (f) => (queue = queue.then(f).catch((e) => { console.warn("rest timer", e); }));
-let ready = null;
-function channel() {
-  return ready || (ready = LocalNotifications.createChannel({
-    id: CHANNEL, name: T("Rest timer", "Pausetimer"), description: T("Buzzes when your rest is over", "Vibrerer, når din pause er slut"),
-    importance: 4, visibility: 1, vibration: true, sound: "silence.wav"
-  }));
-}
 const cancel = () => LocalNotifications.cancel({ notifications: [{ id: REST_ID }] });
 const rest = {
   start(endMs) {
     next(async () => {
-      await channel(); await cancel();
+      await cancel();
       if (endMs - Date.now() < 500) return;
       await LocalNotifications.schedule({ notifications: [{
         id: REST_ID, channelId: CHANNEL, title: T("Next set!", "Næste sæt!"), body: T("Your rest is over.", "Din pause er slut."),
