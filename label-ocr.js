@@ -154,7 +154,8 @@
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
       if (!keys.test(l) || SKIP.test(l)) continue;
-      if (/[a-zæøå]{4,}/.test(l.slice(0, l.search(keys)))) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name */
+      var pre = l.slice(0, l.search(keys));
+      if (/[a-zæøå]{4,}/.test(pre) && !/[\/|]\s*$|\s[il]\s$/.test(pre)) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name ("Eiweiß / Protein" is one) */
       var tail = l.slice(l.search(keys)), ns = numsIn(tail).filter(function (x) { return x.raw !== "100"; });
       if (!ns.length) {        /* "lig" / "lg" = "11g" or "1g": the 1s read as letters */
         var ones = tail.match(/\s([li1|]{1,3})\s?g\b/);
@@ -258,9 +259,20 @@
       l.h = Math.hypot(l.p[6] - l.p[0], l.p[7] - l.p[1]) || 1;
     });
     L.sort(function (p, q) { return p.y - q.y; });
-    var names = [], vals = [], rest = [];
-    L.forEach(function (l) {
-      if (isValue(l.t)) vals.push(l);
+    /* "858 kJ / 205 kcal 1560 kJ / 373 kcal" or "7,7 g 14 g": two columns in one piece are cut apart */
+    function cut(l) {
+      var m = l.t.match(/k\s*[ck]al/i) ? l.t.match(/[^]*?\d\s*k\s*[ck]al\W?/gi) : l.t.match(/[^\d]*\d+(?:[.,]\d+)?\s*g(?![a-z])\W?/gi);
+      if (!m || m.length < 2) return [l];
+      var at = 0, n = l.t.length;
+      return m.map(function (t) {
+        var f1 = at / n, f2 = Math.min(1, (at + t.replace(/\s+$/, "").length) / n); at += t.length;
+        return { t: t.trim(), h: l.h, x1: l.x1 + (l.x2 - l.x1) * f1, x2: l.x1 + (l.x2 - l.x1) * f2, y: l.y, yr: l.yr };
+      });
+    }
+    var names = [], vals = [], rest = [], inName = L.some(function (l) { return /\(\s*g\s*\)/i.test(l.t); });   /* "Fedt (g)   8": numbers without a unit */
+    L.slice().forEach(function (l) {
+      if (!inName && /^\W*\d\W*$/.test(l.t)) return;   /* a lone digit is what is left of a number, or its "g" */
+      if (isValue(l.t)) { var parts = cut(l); if (parts.length > 1) L.splice.apply(L, [L.indexOf(l), 1].concat(parts)); vals = vals.concat(parts); }
       else if (ROWNAME.test(l.t)) { l.energy = /energi|energy/i.test(l.t); l.vals = []; names.push(l); }
       else rest.push(l);
     });
@@ -278,7 +290,7 @@
     /* the column for 100 g first, also when the portion is printed to the left of it */
     cols.forEach(function (k) {
       k.x = mid(k); var lo = Math.min.apply(null, k.map(function (v) { return v.x1; })), hi = Math.max.apply(null, k.map(function (v) { return v.x2; }));
-      k.h100 = L.some(function (l) { var m = (l.x1 + l.x2) / 2; return l.t.length < 14 && /(^|\D)100\s*[gmq9]/i.test(l.t) && m > lo - l.h && m < hi + l.h; });
+      k.h100 = L.some(function (l) { var m = (l.x1 + l.x2) / 2; return l.t.length < 18 && /(^|\D)100\s*[gmq9]/i.test(l.t) && m > lo - l.h && m < hi + l.h; });
     });
     cols.sort(function (p, q) { return (q.h100 - p.h100) || p.x - q.x; });
     var gaps = names.slice(1).map(function (n, i) { return n.y - names[i].y; }).filter(function (g) { return g > 0; }).sort(function (p, q) { return p - q; });
@@ -308,9 +320,12 @@
     });
     function txt(v) { return v.t.replace(/^\s*[<‹]?\s*(\d+(?:[.,]\d+)?)\s[9q]\s*$/, "$1 g").replace(/(\d)\s*q\b/g, "$1 g"); }   /* "12 9" = "12 g" */
     var left = L.filter(function (l) { return names.indexOf(l) < 0 && used.indexOf(l) < 0; }).map(function (l) { return l.t; });
+    /* a number wiped out in the 100 g column must not be filled in from the portion column: only the main column counts */
+    var main = cols.filter(function (k) { return names.filter(function (n) { return n.vals.some(function (o) { return o.k === k; }); }).length >= 3; })[0], cx = main && main.x, ch = main && main[0].h;
     return left.concat(names.map(function (n) {
+      if (main) n.vals = n.vals.filter(function (o) { return Math.abs(o.k.x - cx) < 2.5 * ch; });
       n.vals.sort(function (p, q) { return cols.indexOf(p.k) - cols.indexOf(q.k) || p.v.y - q.v.y; });
-      return [n.t].concat(n.vals.map(function (o) { return txt(o.v); })).join("  ");
+      return [n.t.replace(/([a-zæøåäöß])\d+(?=\W*$)/gi, "$1")].concat(n.vals.map(function (o) { return txt(o.v); })).join("  ");
     })).join("\n");
   }
   function toJpeg(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("no photo")); }, "image/jpeg", 0.92); }); }
@@ -357,5 +372,6 @@
       .then(function (out) { return notFound(out, da); });
   }
   window.mfLabelRows = rowsFrom;
+  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, ""); if (sure(d)) break; } return hint(d, false); };   /* for tests */
   window.mfLabelParse = parse;   /* for tests */
 })();

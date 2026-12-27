@@ -9,7 +9,7 @@ window.__fb.initializeAuth=window.__fb.getAuth;window.__fb.GoogleAuthProvider.cr
 window.__fb.signInWithPopup=function(){throw new Error('popup used in the Android app')};window.__fb.getRedirectResult=function(){throw new Error('redirect used')};
 window.__fb.signInWithCredential=function(a,c){window.__cred=c.t;var u={uid:'uA',email:'a@example.com'};a.currentUser=u;localStorage.setItem('fake-fb-user',JSON.stringify(u));setTimeout(function(){location.reload()},50);return Promise.resolve({user:u})};"""
 NATIVE="""window.__calls=[];window.__mfNative={signIn:function(){window.__calls.push('signIn');return window.__cancel?Promise.reject(new Error('The user canceled the sign-in flow.')):Promise.resolve('tok1')},
-signOut:function(){return Promise.resolve()},rest:{start:function(e,f){window.__calls.push(['start',e-Date.now(),f])},stop:function(){window.__calls.push('stop')}},saveFile:function(n,t){window.__saved=[n,t];return Promise.resolve(true)}};
+signOut:function(){return Promise.resolve()},readText:function(){return Promise.resolve(window.__lines)},rest:{start:function(e,f){window.__calls.push(['start',e-Date.now(),f])},stop:function(){window.__calls.push('stop')}},saveFile:function(n,t){window.__saved=[n,t];return Promise.resolve(true)}};
 navigator.vibrate=function(){window.__calls.push('vibrate');return true};"""
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
@@ -39,7 +39,14 @@ with sync_playwright() as pw:
         p.click("#restStop");ck(lang+" Stop cancels it",p.evaluate("__calls").copy()[-1]=="stop")
         ck(lang+" fits the screen",overflow(p)==0)
         open_tab(p,"today");p.fill("#tdSteps","7000");p.dispatch_event("#tdSteps","input");p.evaluate("document.activeElement.blur()");p.wait_for_timeout(1500);ck(lang+" saves to the account",any("day_" in x for x in FS))
-        open_tab(p,"data");p.click("#exportBtn");p.wait_for_timeout(700);sv=p.evaluate("window.__saved");ck(lang+" Export hands Android the backup file",sv and sv[0].endswith(".json") and json.loads(sv[1])["app"]=="My Fitness",sv and sv[0])
+        # Scan label: what Google's reader gave for two test photos (a crinkled packet, a number wiped out by light)
+        LAB=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"label_lines.json"),encoding="utf-8"));IMG=os.path.join(ROOT,"icons",[f for f in os.listdir(ROOT+"/icons") if f.endswith(".png")][0])
+        for which,want in (("ok",["489","6.3","65","22"]),("burnt",["370","10","","12"])):
+            p.evaluate("x=>{window.__lines=x}",LAB[which]);p.evaluate("['libKcal','libP','libC','libF'].forEach(i=>document.getElementById(i).value='')");p.set_input_files("#scanFile",IMG);p.wait_for_timeout(2500)
+            got=[p.input_value(i).replace(",",".") for i in("#libKcal","#libP","#libC","#libF")];txt=p.evaluate("document.getElementById('scanBox').parentElement.textContent")
+            ck(lang+" Scan label "+which+": the numbers",got==want,got);ck(lang+" Scan label "+which+": shine warning only when something is missing",(("tilt the packet" in txt) or ("vip pakken" in txt))==(which=="burnt"),txt[-400:])
+        open_tab(p,"data");p.evaluate("document.querySelector('[data-mfpriv]').click()");p.wait_for_timeout(200);pt=p.inner_text("#mfPrivacy");ck(lang+" privacy text names Google's reader",("text reader" in pt) or ("tekstlæser" in pt),pt[:200]);p.evaluate("document.getElementById('mfPrivacy').close()")
+        p.click("#exportBtn");p.wait_for_timeout(700);sv=p.evaluate("window.__saved");ck(lang+" Export hands Android the backup file",sv and sv[0].endswith(".json") and json.loads(sv[1])["app"]=="My Fitness",sv and sv[0])
         ck(lang+" no errors",not e,e);c.close()
     # the timer ends while the app is open: one buzz (Android's), not two
     c=br.new_context(viewport={"width":412,"height":915},service_workers="block");c.route("**/fb.js",lambda r:r.fulfill(content_type="text/javascript",body="window.claude={use:function(k){return Promise.resolve(k==='rest'?window.__mfNative.rest:null)}}"));c.route("**/native.js",lambda r:r.fulfill(content_type="text/javascript",body=NATIVE))
