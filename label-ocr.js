@@ -416,6 +416,6 @@
       .then(function (out) { return notFound(out, da); });
   }
   window.mfLabelRows = rowsFrom;
-  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, raws.slice(0, i + 1).map(rowsFrom).join("\n")); if (sure(d) && !kjOff(d)) break; } return hint(d, false); };   /* for tests */
+  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, raws.slice(0, i + 1).map(rowsFrom).join("\n")); d._two = twoCols; if (sure(d) && !kjOff(d)) break; } return hint(d, false); };   /* for tests */
   window.mfLabelParse = parse;   /* for tests */
 })();
