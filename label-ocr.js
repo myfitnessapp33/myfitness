@@ -241,35 +241,77 @@
   }
   /* [image mode, speck size to remove, Tesseract page layout]: tried in this order until the numbers add up */
   var PASSES = [[0, 0, "6"], [1, 40, "6"], [2, 40, "6"], [2, 40, "4"], [1, 40, "4"], [2, 90, "6"]];
-  /* The Android app has a better reader (native.js readText): pieces of text with their corners. Pieces that lie on one line of the
-     label are put back together, also when the photo is tilted or turned, or the packet is round. */
+  /* The Android app has a better reader (native.js readText): pieces of text with their corners. The names and the numbers of a table
+     come as separate pieces. They are paired in order from the top, column by column, so that the height difference between a name and
+     its number changes as little as possible from row to row: that holds on round and crinkled packets, where "same height" doesn't. */
+  var ROWNAME = /energi|energy|k[ck]al\b|fedt|fett|\bfat\b|rasva|hydrat|hiili|sukker|socker|sugar|pr[o0]te|salt|suola|fib|satur|mætt|maett|mätt|stivelse|starch|polyol|natrium|sodium/i;
+  function isValue(t) { return /\d/.test(t) && t.replace(/k\s*[jc]\w*|\b(mg|ml|g|q)\b|\d+\s*[gq]\b|kJ|kcal/gi, "").replace(/[^a-zæøåäö]/gi, "").length <= 1; }
   function rowsFrom(lines) {
     var L = lines.map(function (l) { return { t: l.t, p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
       .filter(function (l) { return l.t && l.len > 0; });
     if (!L.length) return "";
     var sx = 0, sy = 0; L.forEach(function (l) { sx += Math.cos(l.a) * l.len; sy += Math.sin(l.a) * l.len; });
-    var a = Math.atan2(sy, sx), c = Math.cos(a), s = Math.sin(a);
+    var a = Math.atan2(sy, sx), c = Math.cos(a), s = Math.sin(a);   /* the photo's tilt is taken out */
     L.forEach(function (l) {
       function X(i) { return l.p[i] * c + l.p[i + 1] * s; } function Y(i) { return l.p[i + 1] * c - l.p[i] * s; }
-      l.x1 = (X(0) + X(6)) / 2; l.x2 = (X(2) + X(4)) / 2; l.y1 = (Y(0) + Y(6)) / 2; l.y2 = (Y(2) + Y(4)) / 2;
-      l.h = Math.hypot(l.p[6] - l.p[0], l.p[7] - l.p[1]) || 1; l.k = (l.y2 - l.y1) / Math.max(1, l.x2 - l.x1);
+      l.x1 = (X(0) + X(6)) / 2; l.x2 = (X(2) + X(4)) / 2; l.y = (Y(0) + Y(2) + Y(4) + Y(6)) / 4; l.yr = (Y(2) + Y(4)) / 2;
+      l.h = Math.hypot(l.p[6] - l.p[0], l.p[7] - l.p[1]) || 1;
     });
-    L.sort(function (p, q) { return p.x1 - q.x1; });
-    var rows = [];
+    L.sort(function (p, q) { return p.y - q.y; });
+    var names = [], vals = [], rest = [];
     L.forEach(function (l) {
-      var best = null;
-      rows.forEach(function (r) {
-        var e = r[r.length - 1], gap = l.x1 - e.x2, h = Math.min(e.h, l.h);
-        if (gap < -h) return;
-        /* where the two would meet halfway, following the slope of each (short pieces have no reliable slope) */
-        var ke = e.x2 - e.x1 > 3 * e.h ? e.k : 0, kl = l.x2 - l.x1 > 3 * l.h ? l.k : ke;
-        var d = Math.abs((e.y2 + ke * gap / 2) - (l.y1 - kl * gap / 2));
-        if (d < 0.62 * h && (!best || d < best.d)) best = { d: d, r: r };
-      });
-      if (best) best.r.push(l); else rows.push([l]);
+      if (isValue(l.t)) vals.push(l);
+      else if (ROWNAME.test(l.t)) { l.energy = /energi|energy/i.test(l.t); l.vals = []; names.push(l); }
+      else rest.push(l);
     });
-    rows.sort(function (p, q) { return p[0].y1 - q[0].y1; });
-    return rows.map(function (r) { return r.map(function (l) { return l.t; }).join("  "); }).join("\n");
+    /* columns of numbers: pieces above each other */
+    var cols = [];
+    vals.forEach(function (v) {
+      var best = null, w = v.x2 - v.x1;
+      cols.forEach(function (k) {
+        var e = k[k.length - 1], o = Math.min(e.x2, v.x2) - Math.max(e.x1, v.x1);
+        if (o > 0.35 * Math.min(w, e.x2 - e.x1) && (!best || o > best.o)) best = { o: o, k: k };
+      });
+      if (best) best.k.push(v); else cols.push([v]);
+    });
+    function mid(k) { return k.reduce(function (t, v) { return t + v.x2; }, 0) / k.length; }
+    /* the column for 100 g first, also when the portion is printed to the left of it */
+    cols.forEach(function (k) {
+      k.x = mid(k); var lo = Math.min.apply(null, k.map(function (v) { return v.x1; })), hi = Math.max.apply(null, k.map(function (v) { return v.x2; }));
+      k.h100 = L.some(function (l) { var m = (l.x1 + l.x2) / 2; return l.t.length < 14 && /(^|\D)100\s*[gmq9]/i.test(l.t) && m > lo - l.h && m < hi + l.h; });
+    });
+    cols.sort(function (p, q) { return (q.h100 - p.h100) || p.x - q.x; });
+    var gaps = names.slice(1).map(function (n, i) { return n.y - names[i].y; }).filter(function (g) { return g > 0; }).sort(function (p, q) { return p - q; });
+    var pitch = gaps.length ? gaps[gaps.length >> 1] : (L[0].h * 1.5), used = [];
+    cols.forEach(function (k) {
+      var V = k.filter(function (v) { return !/^\s*\d+\s*%\s*$/.test(v.t); });
+      function energyVal(v) { return /k\s*[jc]|\d{2,}\s*\/\s*\d{2,}/i.test(v.t); }
+      /* best[i][j] = lowest cost of a pairing that ends with name i and number j */
+      var B = names.map(function () { return []; }), end = null;
+      names.forEach(function (n, i) { V.forEach(function (v, j) {
+        if (v.x1 < n.x1 || n.energy !== energyVal(v)) return;
+        var d = (v.y - n.yr) / pitch; if (Math.abs(d) > 2.6) return;
+        var b = { c: 0.35 * Math.abs(d) + i * 0.6 + j * 0.6, d: d, from: null };
+        for (var i2 = 0; i2 < i + (n.energy ? 1 : 0); i2++) for (var j2 = 0; j2 < j; j2++) {
+          var q = B[i2][j2]; if (!q) continue;
+          var same = i2 === i;    /* kJ and kcal on two lines belong to the same name */
+          var cst = q.c + 0.12 * Math.abs(d) + (same ? 0.1 : 1.5 * Math.abs(d - q.d)) + (i - i2 - (same ? 0 : 1)) * 0.6 + (j - j2 - 1) * 0.6;
+          if (cst < b.c) b = { c: cst, d: d, from: [i2, j2] };
+        }
+        B[i][j] = b;
+      }); });
+      names.forEach(function (n, i) { V.forEach(function (v, j) {
+        var b = B[i][j]; if (!b) return; var tot = b.c + (names.length - 1 - i) * 0.6 + (V.length - 1 - j) * 0.6;
+        if (!end || tot < end.tot) end = { tot: tot, at: [i, j] };
+      }); });
+      for (var at = end && end.at; at; at = B[at[0]][at[1]].from) { var v = V[at[1]]; names[at[0]].vals.unshift({ v: v, k: k }); used.push(v); }
+    });
+    function txt(v) { return v.t.replace(/^\s*[<‹]?\s*(\d+(?:[.,]\d+)?)\s[9q]\s*$/, "$1 g").replace(/(\d)\s*q\b/g, "$1 g"); }   /* "12 9" = "12 g" */
+    var left = L.filter(function (l) { return names.indexOf(l) < 0 && used.indexOf(l) < 0; }).map(function (l) { return l.t; });
+    return left.concat(names.map(function (n) {
+      n.vals.sort(function (p, q) { return cols.indexOf(p.k) - cols.indexOf(q.k) || p.v.y - q.v.y; });
+      return [n.t].concat(n.vals.map(function (o) { return txt(o.v); })).join("  ");
+    })).join("\n");
   }
   function toJpeg(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("no photo")); }, "image/jpeg", 0.92); }); }
   /* the photo as it is, then with more contrast, then black on white (dark print, light print) */
@@ -284,6 +326,12 @@
     }
     return next(0);
   }
+  function hint(out, da) {   /* Android app: say it when the answer can't be trusted */
+    var miss = out.protein == null || out.carbs == null || out.fat == null || out.kcal == null;
+    if (!out.found || miss) out.note = da ? "Er der genskin på etiketten, så vip pakken, til det er væk, og tag et nyt foto." : "If the label is shiny, tilt the packet until the shine is gone and take a new photo.";
+    else if (out._fit == null || out._fit >= 0.15) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
+    return out;
+  }
   function notFound(out, da) {
     if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
     return out;
@@ -291,7 +339,7 @@
   /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
     var N = window.__mfNative;
-    if (N && N.readText && !window.__mfOldReader) return readNative(N, blob).then(function (d) { return notFound(d, da); }, function (e) {
+    if (N && N.readText && !window.__mfOldReader) return readNative(N, blob).then(function (d) { return hint(d, da); }, function (e) {
       console.warn("label reader", e); return readTesseract(blob, da);   /* the old reader is the spare one */
     });
     return readTesseract(blob, da);

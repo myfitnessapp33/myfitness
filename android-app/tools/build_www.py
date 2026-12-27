@@ -104,5 +104,8 @@ once('''  if(!use){startLocal()}
 ''')
 once('Tr("Pick a photo of the label, with the nutrition table filling the frame.","Vælg et foto af etiketten, hvor næringstabellen fylder billedet.")',
      'Tr("Take a photo of the label, with the nutrition table filling the frame.","Tag et foto af etiketten, hvor næringstabellen fylder billedet.")')
+# Scan label: Google's reader likes more detail than the 1600 pixels the other versions send, and its warnings are shown
+once('var m=1600,w=img.naturalWidth','var m=2400,w=img.naturalWidth')
+once('Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare."))','Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare.")+(d.note?" "+d.note:""))')
 open(os.path.join(W,"index.html"),"w",encoding="utf-8").write(s)
 print("www ready")
