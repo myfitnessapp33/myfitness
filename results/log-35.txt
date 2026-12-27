@@ -1,0 +1,33 @@
+restarting adbd as root
+Performing Streamed Install
+Success
+android 15
+js: 1
+== threebutton
+js: "{\"inner\":[412,818],\"bar\":[753.5238037109375,818.2857131958008],\"buttons\":[754.2857055664062,818.2857055664062],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":52,\"typing\":\"\"}"
+js: 1
+menu open: js: true
+    topResumedActivity=ActivityRecord{ad67811 u0 io.github.myfitnessapp33.app/.MainActivity t8}
+after back, menu open: js: false
+js: 1
+js: "606 948"
+keyboard: mInputShown=true
+js: "{\"inner\":[412,530],\"bar\":[0,0],\"buttons\":[0,0],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1373.5238037109375,\"typing\":\"typing\"}"
+js: "{\"inner\":[412,818],\"bar\":[753.5238037109375,818.2857131958008],\"buttons\":[754.2857055664062,818.2857055664062],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1373.5238037109375,\"typing\":\"\"}"
+js: 1
+== gestural
+js: "{\"inner\":[412,842],\"bar\":[777.5238037109375,842.2857131958008],\"buttons\":[778.2857055664062,842.2857055664062],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":52,\"typing\":\"\"}"
+js: 1
+menu open: js: true
+    topResumedActivity=ActivityRecord{e9e5098 u0 io.github.myfitnessapp33.app/.MainActivity t9}
+after back, menu open: js: false
+js: 1
+js: "606 980"
+keyboard: mInputShown=true
+js: "{\"inner\":[412,530],\"bar\":[0,0],\"buttons\":[0,0],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1361.3333740234375,\"typing\":\"typing\"}"
+js: "{\"inner\":[412,842],\"bar\":[777.5238037109375,842.2857131958008],\"buttons\":[778.2857055664062,842.2857055664062],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1361.3333740234375,\"typing\":\"\"}"
+js: 1
+js: "{\"x\":0,\"y\":0,\"width\":0,\"height\":0,\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"
+back on a page:
+    topResumedActivity=ActivityRecord{e9e5098 u0 io.github.myfitnessapp33.app/.MainActivity t9}
+== errors
