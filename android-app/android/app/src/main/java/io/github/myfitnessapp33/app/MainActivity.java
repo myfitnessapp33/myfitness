@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.util.Locale;
@@ -38,6 +39,22 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         dropOldLabelPhotos();
+        backButton();
+    }
+
+    /** Back closes an open box or the menu, then goes to the home screen, and leaves the app from there (window.__mfBack in index.html). */
+    private void backButton() {
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    bridge.getWebView().evaluateJavascript("!!(window.__mfBack&&window.__mfBack())", (done) -> {
+                        if (!"true".equals(done)) moveTaskToBack(true);
+                    });
+                }
+            }
+        );
     }
 
     /** Photos taken with "Scan label" are only read once. Capacitor leaves them in the app's own folder: remove those older than an hour. */
