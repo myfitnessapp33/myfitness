@@ -41,6 +41,7 @@
 
   /* ---------- privacy notice: a small button on the sign-in screen and at the bottom of Settings ----------
      Keep it true: change it when the app saves something new or sends data somewhere new, and update the date. */
+  var WEB_VERSION = "2026-12-27-2";   /* the same as VERSION in sw.js, without "mf-"; the Android app sets window.__mfVersion (build_www.py) */
   function privacyBtn() {
     return '<button type="button" data-mfpriv style="border:0;background:none;color:var(--muted,#55606b);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;padding:4px 12px;cursor:pointer">' + T("Privacy and your data", "Privatliv og dine data") + '</button>';
   }
@@ -265,7 +266,7 @@
     pane.insertBefore(p, pane.firstChild);
     var foot = document.createElement("div");
     foot.style.cssText = "text-align:center";
-    foot.innerHTML = privacyBtn();
+    foot.innerHTML = privacyBtn() + '<p class="note" id="mfVer" style="margin:2px 0 0;text-align:center">My Fitness v. ' + (window.__mfVersion || WEB_VERSION) + (window.__mfNative ? " (Android)" : " (web)") + "</p>";
     foot.firstChild.addEventListener("click", showPrivacy);
     pane.appendChild(foot);
     var msg = p.querySelector("#mfAccMsg");

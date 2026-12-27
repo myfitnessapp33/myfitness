@@ -2,8 +2,8 @@
    Change VERSION whenever any file below changes; the page then offers "Update".
    Only the app's own files are handled here. Sign-in and the database (Google servers) are never cached by
    this file; Firestore keeps its own offline copy of your data. */
-var VERSION = "mf-2026-12-26-6";
-var OCR_CACHE = "mf-ocr-1";   /* Scan label files (~6 MB): stored on first scan, kept across app updates */
+var VERSION = "mf-2026-12-27-2";
+var OCR_CACHE = "mf-ocr-1";   /* Scan label files (reader ~25 MB; the old reader ~6 MB only if it is needed): stored on first scan, kept across app updates. A changed file needs a new name or a new cache name */
 var FILES = [
   "./", "index.html", "fb.js", "label-ocr.js", "adapter.js", "pwa.js", "fonts.css", "bg.webp", "manifest.webmanifest",
   "art/front.webp", "art/back.webp", "art/front-mask.png", "art/back-mask.png",

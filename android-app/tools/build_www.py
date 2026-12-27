@@ -6,7 +6,7 @@ import gzip, os, shutil
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ROOT=os.path.dirname(HERE);W=os.path.join(HERE,"www")
 shutil.rmtree(W,ignore_errors=True);os.makedirs(W)
 for f in ("adapter.js","label-ocr.js","fonts.css","bg.webp"): shutil.copy(os.path.join(ROOT,f),W)
-for d in ("art","fonts","icons","ocr"): shutil.copytree(os.path.join(ROOT,d),os.path.join(W,d))
+for d in ("art","fonts","icons","ocr"): shutil.copytree(os.path.join(ROOT,d),os.path.join(W,d),ignore=shutil.ignore_patterns("reader"))   # ocr/reader (25 MB) is the web app's label reader
 # Android's build tool unpacks .gz files and drops the ending, so Scan label got a 404. They go in unpacked instead.
 for n in ("eng","dan"):
     g=os.path.join(W,"ocr",n+".traineddata.gz")
@@ -104,8 +104,9 @@ once('''  if(!use){startLocal()}
 ''')
 once('Tr("Pick a photo of the label, with the nutrition table filling the frame.","Vælg et foto af etiketten, hvor næringstabellen fylder billedet.")',
      'Tr("Take a photo of the label, with the nutrition table filling the frame.","Tag et foto af etiketten, hvor næringstabellen fylder billedet.")')
-# Scan label: Google's reader likes more detail than the 1600 pixels the other versions send, and its warnings are shown
+# Scan label: Google's reader likes more detail than the 1600 pixels the other versions send
 once('var m=1600,w=img.naturalWidth','var m=2400,w=img.naturalWidth')
-once('Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare."))','Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare.")+(d.note?" "+d.note:""))')
+# the version number at the bottom of Settings: the same as in Android's own app info (build.gradle)
+once('<script src="adapter.js"></script>','<script>window.__mfVersion="0.1.%s"</script>\n<script src="adapter.js"></script>'%(os.environ.get("GITHUB_RUN_NUMBER") or "0"))
 open(os.path.join(W,"index.html"),"w",encoding="utf-8").write(s)
 print("www ready")

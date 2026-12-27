@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             p.evaluate("x=>{window.__lines=x}",LAB[which]);p.evaluate("['libKcal','libP','libC','libF'].forEach(i=>document.getElementById(i).value='')");p.set_input_files("#scanFile",IMG);p.wait_for_timeout(2500)
             got=[p.input_value(i).replace(",",".") for i in("#libKcal","#libP","#libC","#libF")];txt=p.evaluate("document.getElementById('scanBox').parentElement.textContent")
             ck(lang+" Scan label "+which+": the numbers",got==want,got);ck(lang+" Scan label "+which+": shine warning only when something is missing",(("tilt the packet" in txt) or ("vip pakken" in txt))==(which=="burnt"),txt[-400:])
-        open_tab(p,"data");p.evaluate("document.querySelector('[data-mfpriv]').click()");p.wait_for_timeout(200);pt=p.inner_text("#mfPrivacy");ck(lang+" privacy text names Google's reader",("text reader" in pt) or ("tekstlæser" in pt),pt[:200]);p.evaluate("document.getElementById('mfPrivacy').close()")
+        open_tab(p,"data");p.evaluate("document.querySelector('[data-mfpriv]').click()");p.wait_for_timeout(200);pt=p.inner_text("#mfPrivacy");ck(lang+" version number in Settings",p.inner_text("#mfVer")=="My Fitness v. 0.1.77 (Android)",p.inner_text("#mfVer"));ck(lang+" privacy text names Google's reader",("text reader" in pt) or ("tekstlæser" in pt),pt[:200]);p.evaluate("document.getElementById('mfPrivacy').close()")
         p.click("#exportBtn");p.wait_for_timeout(700);sv=p.evaluate("window.__saved");ck(lang+" Export hands Android the backup file",sv and sv[0].endswith(".json") and json.loads(sv[1])["app"]=="My Fitness",sv and sv[0])
         ck(lang+" no errors",not e,e);c.close()
     # the timer ends while the app is open: one buzz (Android's), not two
