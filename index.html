@@ -3749,7 +3749,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
         $("#libF").value=n(d.fat)==null?"":fmt(n(d.fat));
         if(!$("#libName").value&&typeof d.product==="string"&&d.product.trim())$("#libName").value=d.product.trim().slice(0,60);
         var miss=[["protein",d.protein],[Tr("carbs","kulhydrat"),d.carbs],[Tr("fat","fedt"),d.fat]].filter(function(x){return n(x[1])==null}).map(function(x){return x[0]});
-        msg(Tr("Read ","Aflæst ")+(d.basis==="serving"?Tr("per serving","pr. portion"):Tr("per 100 g","pr. 100 g"))+Tr(". Check the numbers",". Tjek tallene")+(miss.length?Tr(" (couldn't read "," (kunne ikke aflæse ")+miss.join(", ")+")":"")+Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare."));
+        msg(Tr("Read ","Aflæst ")+(d.basis==="serving"?Tr("per serving","pr. portion"):Tr("per 100 g","pr. 100 g"))+Tr(". Check the numbers",". Tjek tallene")+(miss.length?Tr(" (couldn't read "," (kunne ikke aflæse ")+miss.join(", ")+")":"")+Tr(", give it a name and tap Save food.",", giv den et navn, og tryk på Gem fødevare.")+(d.note?" "+d.note:""));
         var form=$("#libKcal").closest(".panel");form.classList.add("scanned");setTimeout(function(){form.classList.remove("scanned")},4000);
         updateLibBtn();$("#libName").focus();
       }).catch(function(e){

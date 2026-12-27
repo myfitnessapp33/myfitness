@@ -154,7 +154,8 @@
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
       if (!keys.test(l) || SKIP.test(l)) continue;
-      if (/[a-zæøå]{4,}/.test(l.slice(0, l.search(keys)))) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name */
+      var pre = l.slice(0, l.search(keys));
+      if (/[a-zæøå]{4,}/.test(pre) && !/[\/|]\s*$|\s[il]\s$/.test(pre)) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name ("Eiweiß / Protein" is one) */
       var tail = l.slice(l.search(keys)), ns = numsIn(tail).filter(function (x) { return x.raw !== "100"; });
       if (!ns.length) {        /* "lig" / "lg" = "11g" or "1g": the 1s read as letters */
         var ones = tail.match(/\s([li1|]{1,3})\s?g\b/);
@@ -241,8 +242,167 @@
   }
   /* [image mode, speck size to remove, Tesseract page layout]: tried in this order until the numbers add up */
   var PASSES = [[0, 0, "6"], [1, 40, "6"], [2, 40, "6"], [2, 40, "4"], [1, 40, "4"], [2, 90, "6"]];
+  /* The Android app has a better reader (native.js readText): pieces of text with their corners. The names and the numbers of a table
+     come as separate pieces. They are paired in order from the top, column by column, so that the height difference between a name and
+     its number changes as little as possible from row to row: that holds on round and crinkled packets, where "same height" doesn't. */
+  var ROWNAME = /energi|energy|k[ck]al\b|fedt|fett|\bfat\b|rasva|hydrat|hiili|sukker|socker|sugar|pr[o0]te|salt|suola|fib|satur|mætt|maett|mätt|stivelse|starch|polyol|natrium|sodium/i;
+  function isValue(t) { return /\d/.test(t) && t.replace(/k\s*[jc]\w*|\b(mg|ml|g|q)\b|\d+\s*[gq]\b|kJ|kcal/gi, "").replace(/[^a-zæøåäö]/gi, "").length <= 1; }
+  var twoCols = false;
+  function rowsFrom(lines) {
+    twoCols = false;
+    /* "2563 k]/61 keal", "769 ki/l86 kcal": the units and a 1 misread */
+    function units(t) { return String(t || "").replace(/(\d\s*)k[\]\[iIl1](?=[^a-z]|$)/g, "$1kJ").replace(/k\s*[ce]a[l1I]?(?![a-z])/gi, "kcal").replace(/\/\s*[lI](?=\d)/g, "/1").replace(/^\W*[oO]\s?[gq]\W*$/, "0 g"); }
+    var L = lines.map(function (l) { return { t: units(l.t), p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
+      .filter(function (l) { return l.t && l.len > 0; });
+    if (!L.length) return "";
+    var sx = 0, sy = 0; L.forEach(function (l) { sx += Math.cos(l.a) * l.len; sy += Math.sin(l.a) * l.len; });
+    var a = Math.atan2(sy, sx), c = Math.cos(a), s = Math.sin(a);   /* the photo's tilt is taken out */
+    L.forEach(function (l) {
+      function X(i) { return l.p[i] * c + l.p[i + 1] * s; } function Y(i) { return l.p[i + 1] * c - l.p[i] * s; }
+      l.x1 = (X(0) + X(6)) / 2; l.x2 = (X(2) + X(4)) / 2; l.y = (Y(0) + Y(2) + Y(4) + Y(6)) / 4; l.yr = (Y(2) + Y(4)) / 2;
+      l.h = Math.hypot(l.p[6] - l.p[0], l.p[7] - l.p[1]) || 1;
+    });
+    L.sort(function (p, q) { return p.y - q.y; });
+    /* "858 kJ / 205 kcal 1560 kJ / 373 kcal" or "7,7 g 14 g": two columns in one piece are cut apart */
+    function cut(l) {
+      var m = l.t.match(/k\s*[ck]al/i) ? l.t.match(/[^]*?\d\s*k\s*[ck]al\W?/gi) : l.t.match(/[^\d]*\d+(?:[.,]\d+)?\s*g(?![a-z])\W?/gi);
+      if (!m || m.length < 2) return [l];
+      var at = 0, n = l.t.length;
+      return m.map(function (t) {
+        var f1 = at / n, f2 = Math.min(1, (at + t.replace(/\s+$/, "").length) / n); at += t.length;
+        return { t: t.trim(), h: l.h, x1: l.x1 + (l.x2 - l.x1) * f1, x2: l.x1 + (l.x2 - l.x1) * f2, y: l.y, yr: l.yr };
+      });
+    }
+    var names = [], vals = [], rest = [], inName = L.some(function (l) { return /\(\s*g\s*\)/i.test(l.t); });   /* "Fedt (g)   8": numbers without a unit */
+    L.slice().forEach(function (l) {
+      if (!inName && /^\W*\d\W*$/.test(l.t)) return;   /* a lone digit is what is left of a number, or its "g" */
+      if (isValue(l.t)) { var parts = cut(l); if (parts.length > 1) L.splice.apply(L, [L.indexOf(l), 1].concat(parts)); vals = vals.concat(parts); }
+      else if (ROWNAME.test(l.t)) { l.energy = /energi|energy/i.test(l.t); l.vals = []; names.push(l); }
+      else rest.push(l);
+    });
+    /* columns of numbers: pieces above each other */
+    var cols = [];
+    vals.forEach(function (v) {
+      var best = null, w = v.x2 - v.x1;
+      cols.forEach(function (k) {
+        var e = k[k.length - 1], o = Math.min(e.x2, v.x2) - Math.max(e.x1, v.x1);
+        if (o > 0.35 * Math.min(w, e.x2 - e.x1) && (!best || o > best.o)) best = { o: o, k: k };
+      });
+      if (best) best.k.push(v); else cols.push([v]);
+    });
+    function mid(k) { return k.reduce(function (t, v) { return t + v.x2; }, 0) / k.length; }
+    /* the column for 100 g first, also when the portion is printed to the left of it */
+    cols.forEach(function (k) {
+      k.x = mid(k); var lo = Math.min.apply(null, k.map(function (v) { return v.x1; })), hi = Math.max.apply(null, k.map(function (v) { return v.x2; }));
+      k.h100 = L.some(function (l) { var m = (l.x1 + l.x2) / 2; return l.t.length < 18 && /(^|\D)100\s*([gmq9]|\W*$)/i.test(l.t) && m > lo - l.h && m < hi + l.h; });
+    });
+    cols.sort(function (p, q) { return (q.h100 - p.h100) || p.x - q.x; });
+    var gaps = names.slice(1).map(function (n, i) { return n.y - names[i].y; }).filter(function (g) { return g > 0; }).sort(function (p, q) { return p - q; });
+    var pitch = gaps.length ? gaps[gaps.length >> 1] : (L[0].h * 1.5), used = [];
+    cols.forEach(function (k) {
+      var V = k.filter(function (v) { return !/^\s*\d+\s*%\s*$/.test(v.t); });
+      function energyVal(v) { return /k\s*[jc]|\d{2,}\s*\/\s*\d{2,}/i.test(v.t); }
+      /* best[i][j] = lowest cost of a pairing that ends with name i and number j */
+      var B = names.map(function () { return []; }), end = null;
+      names.forEach(function (n, i) { V.forEach(function (v, j) {
+        if (v.x1 < n.x1 || n.energy !== energyVal(v)) return;
+        var d = (v.y - n.yr) / pitch; if (Math.abs(d) > 2.6) return;
+        var b = { c: 0.35 * Math.abs(d) + i * 0.6 + j * 0.6, d: d, from: null };
+        for (var i2 = 0; i2 < i + (n.energy ? 1 : 0); i2++) for (var j2 = 0; j2 < j; j2++) {
+          var q = B[i2][j2]; if (!q) continue;
+          var same = i2 === i;    /* kJ and kcal on two lines belong to the same name */
+          var cst = q.c + 0.12 * Math.abs(d) + (same ? 0.1 : 1.5 * Math.abs(d - q.d)) + (i - i2 - (same ? 0 : 1)) * 0.6 + (j - j2 - 1) * 0.6;
+          if (cst < b.c) b = { c: cst, d: d, from: [i2, j2] };
+        }
+        B[i][j] = b;
+      }); });
+      names.forEach(function (n, i) { V.forEach(function (v, j) {
+        var b = B[i][j]; if (!b) return; var tot = b.c + (names.length - 1 - i) * 0.6 + (V.length - 1 - j) * 0.6;
+        if (!end || tot < end.tot) end = { tot: tot, at: [i, j] };
+      }); });
+      for (var at = end && end.at; at; at = B[at[0]][at[1]].from) { var v = V[at[1]]; names[at[0]].vals.unshift({ v: v, k: k }); used.push(v); }
+    });
+    function txt(v) { return v.t.replace(/^\s*[<‹]?\s*(\d+(?:[.,]\d+)?)\s[9q]\s*$/, "$1 g").replace(/(\d)\s*q\b/g, "$1 g"); }   /* "12 9" = "12 g" */
+    var left = L.filter(function (l) { return names.indexOf(l) < 0 && used.indexOf(l) < 0; }).map(function (l) { return l.t; });
+    /* a number wiped out in the 100 g column must not be filled in from the portion column: only the main column counts */
+    var main = cols.filter(function (k) { return names.filter(function (n) { return n.vals.some(function (o) { return o.k === k; }); }).length >= 3; })[0], cx = main && main.x, ch = main && main[0].h;
+    /* two full columns and no "100 g" above either: can't tell which is which */
+    twoCols = !!main && !main.h100 && cols.some(function (k) { return k !== main && Math.abs(k.x - cx) > 2.5 * ch && k.length >= names.length - 2 && !/%/.test(k[0].t); });
+    return left.concat(names.map(function (n) {
+      if (main) n.vals = n.vals.filter(function (o) { return Math.abs(o.k.x - cx) < 2.5 * ch; });
+      n.vals.sort(function (p, q) { return cols.indexOf(p.k) - cols.indexOf(q.k) || p.v.y - q.v.y; });
+      return [n.t.replace(/([a-zæøåäöß])\d+(?=\W*$)/gi, "$1")].concat(n.vals.map(function (o) { return txt(o.v); })).join("  ");
+    })).join("\n");
+  }
+  function toJpeg(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("no photo")); }, "image/jpeg", 0.92); }); }
+  /* the photo as it is, then with more contrast, then black on white (dark print, light print) */
+  function readPieces(N, blob, tries) {
+    var got = [], texts = [], ways = [null, [0, 0], [1, 0], [2, 0]].slice(0, tries);
+    function next(i) {
+      return (ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
+        var txt = rowsFrom(lines); texts.push(txt); got.push(collect(txt));
+        var d = decide(got, texts.join("\n----\n")); d._passes = i + 1; d._two = twoCols;
+        return (sure(d) && !kjOff(d)) || i + 1 >= ways.length ? d : next(i + 1);
+      });
+    }
+    return next(0);
+  }
+  /* the label prints the energy twice: kJ is 4.184 x kcal. No kJ number on the label that matches = the kcal was misread */
+  function kjOff(out) {
+    var all = [], re = /(\d{1,2}[. ]\d{3}|\d+)\s*k\s*j/gi, m, t = String(out._text || "");
+    while ((m = re.exec(t))) all.push(parseInt(m[1].replace(/\D/g, ""), 10));
+    return all.length > 0 && !all.some(function (v) { var r = v / out.kcal; return r > 3.8 && r < 4.6; });
+  }
+  function hint(out, da) {   /* Android app: say it when the answer can't be trusted */
+    var miss = out.protein == null || out.carbs == null || out.fat == null || out.kcal == null;
+    if (!out.found || miss) out.note = da ? "Er der genskin på etiketten, så vip pakken, til det er væk, og tag et nyt foto." : "If the label is shiny, tilt the packet until the shine is gone and take a new photo.";
+    else if (out._fit == null || out._fit >= 0.15 || kjOff(out)) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
+    else if (out._two) out.note = da ? "Etiketten har to kolonner. Tjek, at tallene er for 100 g." : "The label has two columns. Check that the numbers are for 100 g.";
+    return out;
+  }
+  /* The web app's own reader: ocr/reader/worker.js, about 25 MB, fetched at the first scan and kept on the device (sw.js).
+     Needs a fairly new browser (iPhone: iOS 16.4); others use the old reader below. */
+  var reader = null, asks = {}, askNo = 0, idle = null;
+  function canRead() {
+    try { return typeof Worker === "function" && typeof createImageBitmap === "function" && typeof OffscreenCanvas === "function" && !!new OffscreenCanvas(1, 1).getContext("2d") && simd(); } catch (e) { return false; }
+  }
+  function drop(err) { if (reader) reader.terminate(); reader = null; var a = asks; asks = {}; Object.keys(a).forEach(function (k) { a[k].rej(err); }); }
+  var webReader = {
+    readText: function (blob) {
+      return createImageBitmap(blob).then(function (bmp) {
+        return new Promise(function (res, rej) {
+          if (!reader) {
+            reader = new Worker("ocr/reader/worker.js");
+            reader.onmessage = function (e) { var a = asks[e.data.id]; delete asks[e.data.id]; if (a) { if (e.data.error) a.rej(new Error(e.data.error)); else a.res(e.data.lines); } };
+            reader.onerror = function (e) { drop(new Error(e.message || "reader")); };
+          }
+          clearTimeout(idle); idle = setTimeout(function () { if (!Object.keys(asks).length) drop(new Error("idle")); }, 120000);   /* gives the memory back */
+          var id = ++askNo; asks[id] = { res: res, rej: rej }; reader.postMessage({ id: id, bmp: bmp }, [bmp]);
+        });
+      });
+    }
+  };
+  /* the first scan has to fetch the reader: say so */
+  function firstTime(da) {
+    if (!window.caches) return;
+    caches.match("ocr/reader/rec.onnx").then(function (hit) {
+      var m = document.getElementById("scanMsg");
+      if (!hit && m) m.textContent = da ? "Henter læseren første gang (ca. 25 MB). Næste gang går det hurtigere\u2026" : "Getting the reader the first time (about 25 MB). The next scan is faster\u2026";
+    }).catch(function () {});
+  }
+  function notFound(out, da) {
+    if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
+    return out;
+  }
   /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
+    var N = window.__mfNative;
+    if (N && N.readText && !window.__mfOldReader) return readPieces(N, blob, 4).then(function (d) { return hint(d, da); }, spare);
+    if (!N && !window.__mfOldReader && canRead()) { firstTime(da); return readPieces(webReader, blob, 2).then(function (d) { return hint(d, da); }, spare); }
+    function spare(e) { console.warn("label reader", e); return readTesseract(blob, da); }   /* the old reader is the spare one */
+    return readTesseract(blob, da);
+  };
+  function readTesseract(blob, da) {
     var w, got = [], texts = [];
     function next(i) {
       return readText(w, blob, PASSES[i]).then(function (txt) {
@@ -252,10 +412,9 @@
       });
     }
     return getWorker().then(function (wk) { w = wk; return next(0); })
-      .then(function (out) {
-        if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
-        return out;
-      });
-  };
+      .then(function (out) { return notFound(out, da); });
+  }
+  window.mfLabelRows = rowsFrom;
+  window.mfLabelFromRaws = function (raws) { var g = [], d; for (var i = 0; i < raws.length; i++) { g.push(collect(rowsFrom(raws[i]))); d = decide(g, raws.slice(0, i + 1).map(rowsFrom).join("\n")); if (sure(d) && !kjOff(d)) break; } return hint(d, false); };   /* for tests */
   window.mfLabelParse = parse;   /* for tests */
 })();
