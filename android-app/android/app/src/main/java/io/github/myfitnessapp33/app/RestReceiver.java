@@ -28,6 +28,7 @@ public class RestReceiver extends BroadcastReceiver {
             Intent full = new Intent(c, RestActivity.class).putExtras(in).putExtra("at", System.currentTimeMillis()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             b.setFullScreenIntent(PendingIntent.getActivity(c, 12, full, flags), true);
         }
+        c.getSystemService(NotificationManager.class).cancel(RestPlugin.LEFT_ID);
         c.getSystemService(NotificationManager.class).notify(RestPlugin.ID, b.build());
     }
 }

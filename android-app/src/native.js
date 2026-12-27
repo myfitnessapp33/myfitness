@@ -24,7 +24,8 @@ const rest = {
   start(end, full) {
     next(async () => {
       try { await allowed(); } catch (e) { console.warn("rest timer", e); }
-      await Rest.start({ end, full: full !== false, title: T("Next set!", "Næste sæt!"), body: T("Your rest is over.", "Din pause er slut."), ok: "OK", open: T("Open the app", "Åbn appen") });
+      await Rest.start({ end, full: full !== false, title: T("Next set!", "Næste sæt!"), body: T("Your rest is over.", "Din pause er slut."), ok: "OK", open: T("Open the app", "Åbn appen"),
+        leftTitle: T("Rest", "Pause"), leftBody: T("Next set at ", "Næste sæt kl. ") + new Date(end).toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(".", ":") });
     });
   },
   stop() { next(() => Rest.stop()); }

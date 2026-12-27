@@ -56,5 +56,14 @@ public class MainActivity extends BridgeActivity {
             new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         );
         nm.createNotificationChannel(c);
+
+        // The time left: no sound, no vibration, but not a "silent" channel, because phones can hide those on the lock screen.
+        NotificationChannel left = new NotificationChannel("rest-left", da ? "Tid tilbage af pausen" : "Rest time left", NotificationManager.IMPORTANCE_DEFAULT);
+        left.setDescription(da ? "Viser nedtællingen på låseskærmen" : "Shows the countdown on the lock screen");
+        left.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        left.setSound(null, null);
+        left.enableVibration(false);
+        left.setShowBadge(false);
+        nm.createNotificationChannel(left);
     }
 }

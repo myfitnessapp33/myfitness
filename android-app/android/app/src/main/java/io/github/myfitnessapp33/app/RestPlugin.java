@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import androidx.core.app.NotificationCompat;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -15,7 +16,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "Rest")
 public class RestPlugin extends Plugin {
 
-    static final int ID = 1;
+    static final int ID = 1;      // "Next set!"
+    static final int LEFT_ID = 2; // the time left, while the rest runs
 
     private static PendingIntent alarm(Context c, Intent i) {
         return PendingIntent.getBroadcast(c, ID, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -36,6 +38,7 @@ public class RestPlugin extends Plugin {
             } else {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, alarm(c, i));
             }
+            showLeft(c, call, end);
         }
         call.resolve();
     }
@@ -46,9 +49,35 @@ public class RestPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * The time left, on the lock screen and at the top of the screen. Android counts it down itself, so the app doesn't have to run.
+     * From Android 16 it asks to be a Live Update (first on the lock screen, countdown in the status bar).
+     */
+    private void showLeft(Context c, PluginCall call, long end) {
+        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, "rest-left")
+            .setSmallIcon(R.drawable.ic_stat_rest)
+            .setColor(0xFF1E4ED8)
+            .setContentTitle(call.getString("leftTitle", ""))
+            .setContentText(call.getString("leftBody", ""))
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(true)
+            .setWhen(end)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setRequestPromotedOngoing(true)
+            .setTimeoutAfter(end - System.currentTimeMillis() + 60000) // never left behind if the alarm doesn't come
+            .setContentIntent(PendingIntent.getActivity(c, 13, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        c.getSystemService(NotificationManager.class).notify(LEFT_ID, b.build());
+    }
+
     private void clear(Context c) {
         c.getSystemService(AlarmManager.class).cancel(alarm(c, new Intent(c, RestReceiver.class)));
         c.getSystemService(NotificationManager.class).cancel(ID); // also stops the buzzing
+        c.getSystemService(NotificationManager.class).cancel(LEFT_ID);
         RestActivity.close();
     }
 }
