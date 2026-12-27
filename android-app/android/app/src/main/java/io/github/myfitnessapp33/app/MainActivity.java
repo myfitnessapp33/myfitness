@@ -7,8 +7,10 @@ import android.content.ContentResolver;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
@@ -34,6 +36,15 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RestPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        dropOldLabelPhotos();
+    }
+
+    /** Photos taken with "Scan label" are only read once. Capacitor leaves them in the app's own folder: remove those older than an hour. */
+    private void dropOldLabelPhotos() {
+        File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        File[] all = dir == null ? null : dir.listFiles((d, name) -> name.startsWith("JPEG_"));
+        if (all == null) return;
+        for (File f : all) if (System.currentTimeMillis() - f.lastModified() > 3600000L) f.delete();
     }
 
     /**

@@ -48,6 +48,13 @@
         </provider>
     </application>
 
+    <!-- Android hides other apps from us unless we name them: without this "Scan label" finds no camera and opens the gallery. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
