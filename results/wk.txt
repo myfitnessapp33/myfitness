@@ -1,0 +1,8 @@
+## nav
+91/91 passed
+## settings
+playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+## level
+playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+## week
+30/30 passed
