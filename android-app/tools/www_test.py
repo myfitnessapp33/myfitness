@@ -9,7 +9,7 @@ window.__fb.initializeAuth=window.__fb.getAuth;window.__fb.GoogleAuthProvider.cr
 window.__fb.signInWithPopup=function(){throw new Error('popup used in the Android app')};window.__fb.getRedirectResult=function(){throw new Error('redirect used')};
 window.__fb.signInWithCredential=function(a,c){window.__cred=c.t;var u={uid:'uA',email:'a@example.com'};a.currentUser=u;localStorage.setItem('fake-fb-user',JSON.stringify(u));setTimeout(function(){location.reload()},50);return Promise.resolve({user:u})};"""
 NATIVE="""window.__calls=[];window.__mfNative={signIn:function(){window.__calls.push('signIn');return window.__cancel?Promise.reject(new Error('The user canceled the sign-in flow.')):Promise.resolve('tok1')},
-signOut:function(){return Promise.resolve()},rest:{start:function(e){window.__calls.push(['start',e-Date.now()])},stop:function(){window.__calls.push('stop')}},saveFile:function(n,t){window.__saved=[n,t];return Promise.resolve(true)}};
+signOut:function(){return Promise.resolve()},rest:{start:function(e,f){window.__calls.push(['start',e-Date.now(),f])},stop:function(){window.__calls.push('stop')}},saveFile:function(n,t){window.__saved=[n,t];return Promise.resolve(true)}};
 navigator.vibrate=function(){window.__calls.push('vibrate');return true};"""
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
@@ -43,6 +43,11 @@ with sync_playwright() as pw:
         ck(lang+" no errors",not e,e);c.close()
     # the timer ends while the app is open: one buzz (Android's), not two
     c=br.new_context(viewport={"width":412,"height":915},service_workers="block");c.route("**/fb.js",lambda r:r.fulfill(content_type="text/javascript",body="window.claude={use:function(k){return Promise.resolve(k==='rest'?window.__mfNative.rest:null)}}"));c.route("**/native.js",lambda r:r.fulfill(content_type="text/javascript",body=NATIVE))
-    p=c.new_page();p.clock.install();p.goto(URL);p.clock.run_for(3000);p.click('[data-go="train"]');p.clock.run_for(400);p.click("#tabLog");p.clock.run_for(400);p.select_option("#restLen","30");p.click("#restGo");p.clock.run_for(31000)
-    ck("timer over with the app open: shown, page itself doesn't vibrate too","vibrate" not in p.evaluate("__calls") and "restbox over" in p.get_attribute("#restBox","class"),p.evaluate("__calls"));c.close();br.close()
+    p=c.new_page();p.clock.install();p.goto(URL);p.clock.run_for(3000);p.click('[data-go="train"]');p.clock.run_for(400);p.click("#tabLog");p.clock.run_for(400);p.select_option("#restLen","30");p.click("#restGo");p.clock.run_for(30200)
+    ck("timer over with the app open: shown, page itself doesn't vibrate too","vibrate" not in p.evaluate("__calls") and "restbox over" in p.get_attribute("#restBox","class"),p.evaluate("__calls"))
+    ck("Next set! fills the screen",p.evaluate("(()=>{const f=document.getElementById('restFull');if(!f)return 0;const r=f.getBoundingClientRect();return r.width===innerWidth&&r.height===innerHeight&&document.elementFromPoint(200,20)===f&&f.scrollWidth<=f.clientWidth})()"));p.screenshot(path="/tmp/restfull.png")
+    p.mouse.click(200,300);ck("a tap in the first moment doesn't close it",p.locator("#restFull").count()==1);p.clock.run_for(1000);p.mouse.click(200,300);ck("a tap closes it, stops the buzz and the box is ready again",p.locator("#restFull").count()==0 and p.evaluate("__calls").copy()[-1]=="stop" and p.is_visible("#restGo"))
+    p.locator("#restBox").screenshot(path="/tmp/restbox.png")
+    p.uncheck("#restFullOn");p.click("#restGo");p.clock.run_for(31000);ck("turned off: only the box, and Android is told",p.locator("#restFull").count()==0 and "restbox over" in p.get_attribute("#restBox","class") and [x for x in p.evaluate("__calls") if x[0]=="start"][-1][2] is False,p.evaluate("__calls"))
+    p.click("#restStop");p.reload();p.clock.run_for(3000);p.click('[data-go="train"]');p.clock.run_for(400);p.click("#tabLog");p.clock.run_for(400);ck("the choice is remembered",not p.is_checked("#restFullOn"));c.close();br.close()
 print("%d/%d passed"%(sum(res),len(res)));sys.exit(0 if all(res) else 1)

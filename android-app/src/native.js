@@ -1,33 +1,33 @@
 // The Android side of My Fitness: Google sign-in, the rest timer's buzz and saving the backup file.
 // Bundled into www/native.js, loaded before adapter.js, which uses window.__mfNative when it exists.
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
+import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 
 const DA = (() => { try { return localStorage.getItem("liftlog-lang-v1") === "da"; } catch (e) { return false; } })();
 const T = (en, da) => (DA ? da : en);
-const REST_ID = 1, CHANNEL = "rest-2";
-
-/* Rest timer: one notification planned at the end time, on the channel rest-2 (made in MainActivity.java: eight long buzzes, silent sound).
-   Android delivers it with the screen off. Calls run one after another, so a quick Stop can't lose to a slow Start. */
-let queue = Promise.resolve();
+/* Rest timer: our own Android code (RestPlugin, RestReceiver, RestActivity). At the end time it buzzes on the channel rest-2
+   (MainActivity.java) and fills the screen when the phone is locked. LocalNotifications is only used to ask for the two permissions.
+   Calls run one after another, so a quick Stop can't lose to a slow Start. */
+const Rest = registerPlugin("Rest");
+let queue = Promise.resolve(), asked = false;
 const next = (f) => (queue = queue.then(f).catch((e) => { console.warn("rest timer", e); }));
-const cancel = () => LocalNotifications.cancel({ notifications: [{ id: REST_ID }] });
+async function allowed() {
+  if (asked) return;
+  asked = true;
+  if ((await LocalNotifications.checkPermissions()).display !== "granted" && (await LocalNotifications.requestPermissions()).display !== "granted") return;
+  if ((await LocalNotifications.checkExactNotificationSetting()).exact_alarm !== "granted") await LocalNotifications.changeExactNotificationSetting();
+}
 const rest = {
-  start(endMs) {
+  start(end, full) {
     next(async () => {
-      await cancel();
-      if (endMs - Date.now() < 500) return;
-      await LocalNotifications.schedule({ notifications: [{
-        id: REST_ID, channelId: CHANNEL, title: T("Next set!", "Næste sæt!"), body: T("Your rest is over.", "Din pause er slut."),
-        schedule: { at: new Date(endMs), allowWhileIdle: true }
-      }] });
+      try { await allowed(); } catch (e) { console.warn("rest timer", e); }
+      await Rest.start({ end, full: full !== false, title: T("Next set!", "Næste sæt!"), body: T("Your rest is over.", "Din pause er slut."), ok: "OK", open: T("Open the app", "Åbn appen") });
     });
   },
-  stop() {
-    next(async () => { await cancel(); await LocalNotifications.removeDeliveredNotifications({ notifications: [{ id: REST_ID, title: "", body: "" }] }); });
-  }
+  stop() { next(() => Rest.stop()); }
 };
 
 window.__mfNative = {

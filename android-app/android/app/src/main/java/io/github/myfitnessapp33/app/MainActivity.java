@@ -13,9 +13,25 @@ import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
 
+    /** Is the app itself on the screen? Then the page shows "Next set!" and RestReceiver doesn't open RestActivity. */
+    static volatile boolean shown = false;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        shown = true;
+    }
+
+    @Override
+    public void onPause() {
+        shown = false;
+        super.onPause();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         restChannel();
+        registerPlugin(RestPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
