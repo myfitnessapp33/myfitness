@@ -365,7 +365,7 @@
     });
   }
   function readPieces(N, blob, tries) {
-    var got = [], texts = [], ways = tries > 2 ? [null, 0.72, [0, 0], [1, 0], [2, 0]] : [null, [0, 0]];
+    var got = [], texts = [], ways = (tries > 2 ? [null, 0.72, [0, 0], [1, 0], [2, 0]] : [null, [0, 0]]).slice(0, tries);
     function next(i) {
       return (ways[i] > 0 ? smaller(blob, ways[i]) : ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
         var txt = rowsFrom(lines); texts.push(txt); got.push(collect(txt));
@@ -423,10 +423,22 @@
     if (!out.found) out.note = da ? "Kunne ikke finde tallene i teksten på billedet." : "Couldn't find the numbers in the text on the photo.";
     return out;
   }
+  /* Android app: Google's reader first (fast). When the numbers don't add up or something is missing, the web app's reader has a look too:
+     on real packets it misread less. The answer that adds up, or else the one with most numbers, wins. */
+  function fine(d) { return sure(d) && !kjOff(d) && !d._two; }
+  function full(d) { return ["kcal", "protein", "carbs", "fat"].filter(function (k) { return d[k] != null; }).length; }
+  function bothReaders(N, blob) {
+    return readPieces(N, blob, 1).then(function (g) {
+      if (fine(g)) return g;
+      return (canRead() ? readPieces(webReader, blob, 2) : readPieces(N, blob, 5)).then(function (w) {
+        w._second = true; return fine(w) || full(w) >= full(g) ? w : g;
+      }, function (e) { console.warn("second reader", e); return readPieces(N, blob, 5); });
+    });
+  }
   /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
     var N = window.__mfNative;
-    if (N && N.readText && !window.__mfOldReader) return readPieces(N, blob, 5).then(function (d) { return hint(d, da); }, spare);
+if (N && N.readText && !window.__mfOldReader) return bothReaders(N, blob).then(function (d) { return hint(d, da); }, spare);
     if (!N && !window.__mfOldReader && canRead()) { firstTime(da); return readPieces(webReader, blob, 2).then(function (d) { return hint(d, da); }, spare); }
     function spare(e) { console.warn("label reader", e); return readTesseract(blob, da); }   /* the old reader is the spare one */
     return readTesseract(blob, da);
