@@ -328,6 +328,7 @@
     var main = cols.filter(function (k) { return names.filter(function (n) { return n.vals.some(function (o) { return o.k === k; }); }).length >= 3; })[0], cx = main && main.x, ch = main && main[0].h;
     /* two full columns and no "100 g" above either: can't tell which is which */
     twoCols = !!main && !main.h100 && cols.some(function (k) { return k !== main && Math.abs(k.x - cx) > 2.5 * ch && k.length >= names.length - 2 && !/%/.test(k[0].t); });
+    if (main && main.h100) left.push("100 g");   /* also when the header was read as "100" and "g" apart */
     return left.concat(names.map(function (n) {
       if (main) n.vals = n.vals.filter(function (o) { return Math.abs(o.k.x - cx) < 2.5 * ch; });
       n.vals.sort(function (p, q) { return cols.indexOf(p.k) - cols.indexOf(q.k) || p.v.y - q.v.y; });
