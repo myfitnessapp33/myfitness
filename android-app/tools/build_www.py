@@ -2,18 +2,14 @@
    python3 tools/build_www.py   (run in android-app/; "npm run www" bundles dist/ first)
    Same app as the web version, with three differences: native.js instead of the service worker (pwa.js),
    the Android bundle of fb.js, and the rest timer added to the Workout tab."""
-import gzip, os, shutil
+import os, shutil
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ROOT=os.path.dirname(HERE);W=os.path.join(HERE,"www")
 shutil.rmtree(W,ignore_errors=True);os.makedirs(W)
 for f in ("adapter.js","label-ocr.js","fonts.css","bg.webp"): shutil.copy(os.path.join(ROOT,f),W)
-for d in ("art","fonts","icons","ocr"): shutil.copytree(os.path.join(ROOT,d),os.path.join(W,d),ignore=shutil.ignore_patterns("reader"))   # ocr/reader (25 MB) is the web app's label reader
-# Android's build tool unpacks .gz files and drops the ending, so Scan label got a 404. They go in unpacked instead.
-for n in ("eng","dan"):
-    g=os.path.join(W,"ocr",n+".traineddata.gz")
-    with gzip.open(g,"rb") as i, open(g[:-3],"wb") as o: shutil.copyfileobj(i,o)
-    os.remove(g)
-l=os.path.join(W,"label-ocr.js"); t=open(l,encoding="utf-8").read(); assert t.count("gzip: true")==1
-open(l,"w",encoding="utf-8").write(t.replace("gzip: true","gzip: false"))
+# Scan label: Google's reader (LabelPlugin) and, for a second opinion, the web app's reader (ocr/reader). The old reader (Tesseract, the rest of ocr/) stays out.
+for d in ("art","fonts","icons"): shutil.copytree(os.path.join(ROOT,d),os.path.join(W,d))
+shutil.copytree(os.path.join(ROOT,"ocr","reader"),os.path.join(W,"ocr","reader"))
+shutil.copy(os.path.join(ROOT,"ocr","LICENSE-tesseract.js.txt"),os.path.join(W,"ocr"))   # the Apache licence text that ocr/reader/LICENSES.txt points to
 for f in ("fb.js","native.js"): shutil.copy(os.path.join(HERE,"dist",f),W)
 s=open(os.path.join(ROOT,"index.html"),encoding="utf-8").read()
 def once(a,b):
