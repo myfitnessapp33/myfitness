@@ -149,11 +149,11 @@
     return out;
   }
   var NAMES = /energi|energy|kcal|pr[o0]tein|kulhydrat|karbohydrat|carbohydrat|kolhydrat|hiilihydraat|fedt|\bfat\b|fett|rasva|salt|suola|fib/;
-  function macroRaw(text, keys) {
+  function macroRaw(text, keys, any) {
     var lines = text.split(/\n/);
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
-      if (!keys.test(l) || SKIP.test(l)) continue;
+      if (!keys.test(l) || (!any && SKIP.test(l))) continue;
       var pre = l.slice(0, l.search(keys));
       if (/[a-zæøå]{4,}/.test(pre) && !/[\/|]\s*$|\s[il]\s$/.test(pre)) continue;   /* "fløde (18 % fedt)": the word inside a sentence, not a row name ("Eiweiß / Protein" is one) */
       var tail = l.slice(l.search(keys)), ns = numsIn(tail).filter(function (x) { return x.raw !== "100"; });
@@ -184,7 +184,8 @@
       t: t, kcal: kcalFrom(t),
       P: macroRaw(t, /pr[o0]tein/),
       C: macroRaw(t, /kulhydrat|karbohydrat|carbohydrat|kohlenhydrat|kolhydrat|hiilihydraat|k[ou]hydrat/),
-      F: macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b|\brasva\b/)
+      F: macroRaw(t, /\bfedt\b|\bfedt i alt|\bfat\b|\bfett\b|\brasva\b/),
+      X: macroRaw(t, /(kost)?fib(er|re)/, true)      /* fibre: 2 kcal per g, only used to check the sum */
     };
   }
   function union(lists) {
@@ -199,18 +200,20 @@
     var cnt = {}; cs.forEach(function (c) { if (c.kcal != null) cnt[c.kcal] = (cnt[c.kcal] || 0) + 1; });
     var K = Object.keys(cnt).map(Number).sort(function (a, b) { return cnt[b] - cnt[a]; });
     var kcal = K.length ? K[0] : null;
-    var P = union(cs.map(function (c) { return c.P; })), C = union(cs.map(function (c) { return c.C; })), F = union(cs.map(function (c) { return c.F; }));
+    var P = union(cs.map(function (c) { return c.P; })), C = union(cs.map(function (c) { return c.C; })), F = union(cs.map(function (c) { return c.F; })), X = union(cs.map(function (c) { return c.X || []; })).filter(function (x) { return x.v <= 60; });
+    if (!X.length) X = [{ v: null, pen: 0 }];
     var basis = /100\s*(g|ml|gram)/.test(t) || !/(portion|serving|pr\.?\s*stk|per stk)/.test(t) ? "100g" : "serving";
     if (basis === "100g" && kcal != null && kcal > 950) kcal = null;
-    var d = { protein: pick(P), carbs: pick(C), fat: pick(F) }, fit = null;
+    var d = { protein: pick(P), carbs: pick(C), fat: pick(F) }, fit = null, ok = false;
     /* when the calories are known, choose the readings that agree with them (protein 4, carbs 4, fat 9 kcal per g) */
     if (kcal != null && P.length && C.length && F.length) {
       var best = null;
-      K.forEach(function (kv, ki) { P.forEach(function (p) { C.forEach(function (c) { F.forEach(function (f) {
-        var err = Math.abs(p.v * 4 + c.v * 4 + f.v * 9 - kv) / Math.max(kv, 20), sc = err + 0.04 * (p.pen + c.pen + f.pen + (ki ? 1 : 0));
-        if (!best || sc < best.sc) best = { sc: sc, err: err, k: kv, p: p.v, c: c.v, f: f.v };
-      }); }); }); });
-      if (best && best.err < 0.15) { kcal = best.k; d.protein = best.p; d.carbs = best.c; d.fat = best.f; fit = best.err; }
+      K.forEach(function (kv, ki) { P.forEach(function (p) { C.forEach(function (c) { F.forEach(function (f) { X.forEach(function (x) {
+        var sum = p.v * 4 + c.v * 4 + f.v * 9 + (x.v || 0) * 2, err = Math.abs(sum - kv) / Math.max(kv, 20), sc = err + 0.04 * (p.pen + c.pen + f.pen + x.pen * 0.5 + (ki ? 1 : 0));
+        /* real labels add up to within 5 %; fibre that isn't printed or read may be missing from the sum */
+        if (!best || sc < best.sc) best = { sc: sc, err: err, ok: sum <= kv * 1.05 + 4 && sum >= kv * (x.v == null ? 0.89 : 0.94) - 4, k: kv, p: p.v, c: c.v, f: f.v };
+      }); }); }); }); });
+      if (best && best.err < 0.15) { ok = best.ok; kcal = best.k; d.protein = best.p; d.carbs = best.c; d.fat = best.f; fit = best.err; }
       /* calories far from what the three macros add up to: the kcal was misread (e.g. taken from the per-portion column) */
       else if (best && best.err > 0.25 && /portion|serving|per bar|pr\.?\s*stk|per pack|pr\. pakke/.test(t) && kcal < (best.p * 4 + best.c * 4 + best.f * 9) * 0.75) {
         var plain = d.protein * 4 + d.carbs * 4 + d.fat * 9;
@@ -230,11 +233,11 @@
     if (kcal == null && d.protein != null && d.carbs != null && d.fat != null) kcal = Math.round(d.protein * 4 + d.carbs * 4 + d.fat * 9);
     d.kcal = kcal;
     var count = ["kcal", "protein", "carbs", "fat"].filter(function (k) { return d[k] != null; }).length;
-    return { found: count >= 2, basis: basis, kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat, product: null, note: null, _fit: fit, _text: raw };
+    return { found: count >= 2, basis: basis, kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat, product: null, note: null, _fit: fit, _ok: ok, _text: raw };
   }
   function parse(raw) { return decide([collect(raw)], raw); }
 
-  function sure(d) { return d.kcal != null && d.protein != null && d.carbs != null && d.fat != null && d._fit != null && d._fit < 0.15; }
+  function sure(d) { return d.kcal != null && d.protein != null && d.carbs != null && d.fat != null && d._ok; }
   function readText(w, blob, pass) {
     return prepare(blob, pass[0], pass[1]).then(function (c) {
       return w.setParameters({ tessedit_pageseg_mode: pass[2] }).then(function () { return w.recognize(c); });
@@ -247,12 +250,25 @@
      its number changes as little as possible from row to row: that holds on round and crinkled packets, where "same height" doesn't. */
   var ROWNAME = /energi|energy|k[ck]al\b|fedt|fett|\bfat\b|rasva|hydrat|hiili|sukker|socker|sugar|pr[o0]te|salt|suola|fib|satur|mætt|maett|mätt|stivelse|starch|polyol|natrium|sodium/i;
   function isValue(t) { return /\d/.test(t) && t.replace(/k\s*[jc]\w*|\b(mg|ml|g|q)\b|\d+\s*[gq]\b|kJ|kcal/gi, "").replace(/[^a-zæøåäö]/gi, "").length <= 1; }
+  /* "Proti..", "Kulhydra.", "sal.": a row name with a few letters misread, often because of the dotted line after it */
+  var ROWS = ["energi", "energy", "fedt", "kulhydrat", "protein", "salt", "kostfibre", "carbohydrate"];
+  function far(a, b) {   /* how many letters must change */
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, p[j] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+    return p[b.length];
+  }
+  function rowName(t) {
+    var m = t.match(/^[^a-zæøå]*([a-zæøå]{3,14})[^a-zæøå]*[a-z]?[^a-zæøå]*$/i); if (!m || /\d/.test(t)) return t;
+    var w = m[1].toLowerCase(), best = null;
+    ROWS.forEach(function (r) { var d = far(w, r); if (d <= Math.max(1, Math.floor(r.length * 0.34)) && (!best || d < best.d)) best = { d: d, r: r }; });
+    return best && best.d ? best.r : t;
+  }
   var twoCols = false;
   function rowsFrom(lines) {
     twoCols = false;
     /* "2563 k]/61 keal", "769 ki/l86 kcal": the units and a 1 misread */
     function units(t) { return String(t || "").replace(/(\d\s*)k[\]\[iIl1](?=[^a-z]|$)/g, "$1kJ").replace(/k\s*[ce]a[l1I]?(?![a-z])/gi, "kcal").replace(/\/\s*[lI](?=\d)/g, "/1").replace(/^\W*[oO]\s?[gq]\W*$/, "0 g"); }
-    var L = lines.map(function (l) { return { t: units(l.t), p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
+    var L = lines.map(function (l) { return { t: rowName(units(l.t)), p: l.p, len: Math.hypot(l.p[2] - l.p[0], l.p[3] - l.p[1]), a: Math.atan2(l.p[3] - l.p[1], l.p[2] - l.p[0]) }; })
       .filter(function (l) { return l.t && l.len > 0; });
     if (!L.length) return "";
     var sx = 0, sy = 0; L.forEach(function (l) { sx += Math.cos(l.a) * l.len; sy += Math.sin(l.a) * l.len; });
@@ -294,7 +310,11 @@
     /* the column for 100 g first, also when the portion is printed to the left of it */
     cols.forEach(function (k) {
       k.x = mid(k); var lo = Math.min.apply(null, k.map(function (v) { return v.x1; })), hi = Math.max.apply(null, k.map(function (v) { return v.x2; }));
-      k.h100 = L.some(function (l) { var m = (l.x1 + l.x2) / 2; return l.t.length < 18 && /(^|\D)100\s*([gmq9]|\W*$)/i.test(l.t) && m > lo - l.h && m < hi + l.h; });
+      k.h100 = L.some(function (l) {   /* also inside "Per 100g Per bar (40g)": where in the piece the 100 stands */
+        var q = l.t.length < 44 && l.t.match(/(^|\D)100\s*([gmq9]|\W*$)/i); if (!q) return false;
+        var m = l.t.length < 18 ? (l.x1 + l.x2) / 2 : l.x1 + (l.x2 - l.x1) * (q.index + 2) / l.t.length;
+        return m > lo - l.h && m < hi + l.h;
+      });
     });
     cols.sort(function (p, q) { return (q.h100 - p.h100) || p.x - q.x; });
     var gaps = names.slice(1).map(function (n, i) { return n.y - names[i].y; }).filter(function (g) { return g > 0; }).sort(function (p, q) { return p - q; });
@@ -336,11 +356,18 @@
     })).join("\n");
   }
   function toJpeg(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("no photo")); }, "image/jpeg", 0.92); }); }
-  /* the photo as it is, then with more contrast, then black on white (dark print, light print) */
+  /* the photo as it is, then a smaller copy, then with more contrast, then black on white (dark print, light print) */
+  /* Google's reader takes "12 g" for "20" or "29" at one size and not at another: a second look at a smaller copy settles it */
+  function smaller(blob, k) {
+    return createImageBitmap(blob).then(function (b) {
+      var c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+      var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(b, 0, 0, c.width, c.height); b.close(); return toJpeg(c);
+    });
+  }
   function readPieces(N, blob, tries) {
-    var got = [], texts = [], ways = [null, [0, 0], [1, 0], [2, 0]].slice(0, tries);
+    var got = [], texts = [], ways = tries > 2 ? [null, 0.72, [0, 0], [1, 0], [2, 0]] : [null, [0, 0]];
     function next(i) {
-      return (ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
+      return (ways[i] > 0 ? smaller(blob, ways[i]) : ways[i] ? prepare(blob, ways[i][0], ways[i][1]).then(toJpeg) : Promise.resolve(blob)).then(N.readText).then(function (lines) {
         var txt = rowsFrom(lines); texts.push(txt); got.push(collect(txt));
         var d = decide(got, texts.join("\n----\n")); d._passes = i + 1; d._two = twoCols;
         return (sure(d) && !kjOff(d)) || i + 1 >= ways.length ? d : next(i + 1);
@@ -357,7 +384,8 @@
   function hint(out, da) {   /* Android app: say it when the answer can't be trusted */
     var miss = out.protein == null || out.carbs == null || out.fat == null || out.kcal == null;
     if (!out.found || miss) out.note = da ? "Er der genskin på etiketten, så vip pakken, til det er væk, og tag et nyt foto." : "If the label is shiny, tilt the packet until the shine is gone and take a new photo.";
-    else if (out._fit == null || out._fit >= 0.15 || kjOff(out)) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
+    else if (out._fit != null && !out._ok && !kjOff(out)) out.note = da ? "Tallene passer ikke helt med kalorierne. Tjek dem ét for ét med pakken." : "The numbers don't quite match the calories. Check them one by one against the packet.";
+    else if (out._fit == null || kjOff(out)) out.note = da ? "OBS: Tallene passer ikke med kalorierne, så mindst ét er nok aflæst forkert." : "Careful: the numbers don't add up to the calories, so at least one is probably misread.";
     else if (out._two) out.note = da ? "Etiketten har to kolonner. Tjek, at tallene er for 100 g." : "The label has two columns. Check that the numbers are for 100 g.";
     return out;
   }
@@ -398,7 +426,7 @@
   /* read the photo up to three ways; stop as soon as the numbers add up, otherwise pool every reading */
   window.mfLabelOCR = function (blob, da) {
     var N = window.__mfNative;
-    if (N && N.readText && !window.__mfOldReader) return readPieces(N, blob, 4).then(function (d) { return hint(d, da); }, spare);
+    if (N && N.readText && !window.__mfOldReader) return readPieces(N, blob, 5).then(function (d) { return hint(d, da); }, spare);
     if (!N && !window.__mfOldReader && canRead()) { firstTime(da); return readPieces(webReader, blob, 2).then(function (d) { return hint(d, da); }, spare); }
     function spare(e) { console.warn("label reader", e); return readTesseract(blob, da); }   /* the old reader is the spare one */
     return readTesseract(blob, da);
