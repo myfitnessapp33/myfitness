@@ -3944,6 +3944,14 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     window.addEventListener("resize",chk);if(vv)vv.addEventListener("resize",chk);
     document.addEventListener("focusin",chk);document.addEventListener("focusout",function(){setTimeout(chk,60)});chk();
   })();
+  renderNav();   /* right away, not first when the data has loaded */
+  /* the phone's back button in the Android app (MainActivity): close what is open, then go home; false = leave the app */
+  window.__mfBack=function(){
+    var D=document.querySelectorAll("dialog[open]");
+    if(D.length){D[D.length-1].close();return true}
+    if(state.view&&state.view!=="home"){goHome();return true}
+    return false;
+  };
 
   /* ---------- Settings (section "data"): where I train, what the menu shows, language, my data ----------
      Kept in the prefs doc so other devices follow: place "gym" | "home" | null (both), gear = equipment at home, off = hidden sections.
