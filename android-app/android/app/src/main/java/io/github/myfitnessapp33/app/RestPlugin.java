@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.SystemClock;
+import android.util.Log;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import com.getcapacitor.Plugin;
@@ -41,7 +42,11 @@ public class RestPlugin extends Plugin {
             } else {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, alarm(c, i));
             }
-            showLeft(c, call, end);
+            try {
+                showLeft(c, call, end);
+            } catch (RuntimeException e) {
+                Log.w("RestPlugin", "no countdown", e); // the alarm is already set: the rest still ends with "Next set!"
+            }
         }
         call.resolve();
     }
@@ -62,8 +67,7 @@ public class RestPlugin extends Plugin {
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, "rest-left")
             .setSmallIcon(R.drawable.ic_stat_rest)
             .setColor(0xFF1E4ED8)
-            .setContentTitle(call.getString("leftTitle", ""))
-            .setContentText(call.getString("leftBody", ""))
+            .setContentTitle("My Fitness")
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -77,7 +81,7 @@ public class RestPlugin extends Plugin {
                     .addMetric(
                         new NotificationCompat.Metric(
                             NotificationCompat.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(end), NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER),
-                            call.getString("leftBody", "")
+                            call.getString("leftTitle", "") // may not be empty: Android 17 throws
                         )
                     )
                     .setCriticalMetric(0)
@@ -86,7 +90,7 @@ public class RestPlugin extends Plugin {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.rest_left);
             v.setChronometer(R.id.left, SystemClock.elapsedRealtime() + end - System.currentTimeMillis(), null, true);
             v.setChronometerCountDown(R.id.left, true);
-            v.setTextViewText(R.id.label, call.getString("leftBody", ""));
+            v.setTextViewText(R.id.label, call.getString("leftTitle", ""));
             b.setStyle(new NotificationCompat.DecoratedCustomViewStyle()).setCustomContentView(v);
         }
         c.getSystemService(NotificationManager.class).notify(LEFT_ID, b.build());
