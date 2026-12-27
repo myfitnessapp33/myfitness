@@ -1,0 +1,33 @@
+adb: unable to connect for root: closed
+Performing Streamed Install
+Success
+android 17
+js: 1
+== threebutton
+js: "{\"inner\":[411,817],\"bar\":[752.7619018554688,817.523811340332],\"buttons\":[753.5238037109375,817.5238037109375],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":52,\"typing\":\"\"}"
+js: 1
+menu open: js: true
+    topResumedActivity=ActivityRecord{6639303 u0 io.github.myfitnessapp33.app/.MainActivity t9}
+after back, menu open: js: false
+js: 1
+js: "606 947"
+keyboard: mInputShown=true
+js: "{\"inner\":[411,529],\"bar\":[0,0],\"buttons\":[0,0],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1614.2857666015625,\"typing\":\"typing\"}"
+js: "{\"inner\":[411,817],\"bar\":[752.7619018554688,817.523811340332],\"buttons\":[753.5238037109375,817.5238037109375],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1614.2857666015625,\"typing\":\"\"}"
+js: 1
+== gestural
+js: "{\"inner\":[411,841],\"bar\":[776.7619018554688,841.523811340332],\"buttons\":[777.5238037109375,841.5238037109375],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":52,\"typing\":\"\"}"
+js: 1
+menu open: js: true
+    topResumedActivity=ActivityRecord{253059162 u0 io.github.myfitnessapp33.app/.MainActivity t10}
+after back, menu open: js: false
+js: 1
+js: "606 978"
+keyboard: mInputShown=true
+js: "{\"inner\":[411,529],\"bar\":[0,0],\"buttons\":[0,0],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1362.09521484375,\"typing\":\"typing\"}"
+js: "{\"inner\":[411,841],\"bar\":[776.7619018554688,841.523811340332],\"buttons\":[777.5238037109375,841.5238037109375],\"pad\":\"0px\",\"insetVar\":\"\",\"title\":-1362.09521484375,\"typing\":\"\"}"
+js: 1
+js: "{\"x\":0,\"y\":0,\"width\":0,\"height\":0,\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"
+back on a page:
+    topResumedActivity=ActivityRecord{253059162 u0 io.github.myfitnessapp33.app/.MainActivity t10}
+== errors
