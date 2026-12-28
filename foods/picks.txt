@@ -1,14 +1,13 @@
+@Kød og fjerkræ|Meat and poultry
 795|Kylling uden skind, rå|Chicken without skin, raw|kyllingekød hakket hel meat|.75
 907|Kyllingebryst med skind, rå|Chicken breast with skin, raw|kylling bryst brystfilet|.72
 886|Kyllingelår med skind, rå|Chicken thigh with skin, raw|kylling overlår underlår leg|.72
 990|Kyllingevinger med skind, rå|Chicken wings with skin, raw|kylling|.74
 1740|Hakket kylling, 3-10 % fedt, rå|Minced chicken, 3-10% fat, raw|kyllingekød ground|.73
 1091|Kylling med skind, grillstegt|Chicken with skin, roasted|grillkylling grilled|0
-754|Kyllingepålæg af bryst|Chicken breast cold cuts|kylling skiver deli|0
 732|Kalkun uden skind, rå|Turkey without skin, raw|kalkunbryst kalkunkød breast|.75
 905|Hakket kalkun, 0-5 % fedt, rå|Minced turkey, 0-5% fat, raw|kalkunkød ground|.75
 1613|Hakket kalkun, 5-10 % fedt, rå|Minced turkey, 5-10% fat, raw|kalkunkød ground|.75
-729|Kalkunpålæg af bryst|Turkey breast cold cuts|kalkun skiver deli|0
 1611|Hakket oksekød, 5-10 % fedt, råt|Minced beef, 5-10% fat, raw|bøf ground hakkebøf|.73
 1739|Hakket oksekød, 8-12 % fedt, råt|Minced beef, 8-12% fat, raw|bøf ground hakkebøf|.73
 1067|Hakket oksekød, 15-20 % fedt, råt|Minced beef, 15-20% fat, raw|bøf ground hakkebøf|.70
@@ -21,7 +20,6 @@
 1758|Oksecuvette, rå|Beef rump cap, raw|oksekød bøf steak roast|.80
 1040|Oksespidsbryst, rå|Beef brisket, raw|oksekød|.67
 944|Oksemellemskært, rå|Beef chuck, raw|oksekød|.70
-828|Roastbeef|Roast beef, cold cuts|oksekød pålæg|0
 1712|Kalveculotte, rå|Veal rump, raw|kalvekød|.80
 1754|Kalveinderlår, råt|Veal top round, raw|kalvekød wienerschnitzel|.75
 771|Svinemørbrad, rå|Pork tenderloin, raw|grisekød svinekød gris|.80
@@ -33,11 +31,14 @@
 1612|Hakket grisekød, 10-15 % fedt, råt|Minced pork, 10-15% fat, raw|svinekød ground gris|.68
 1076|Hakket grisekød, 15-20 % fedt, råt|Minced pork, 15-20% fat, raw|svinekød ground gris|.68
 1070|Hakket kalv og flæsk, 15-20 % fedt, råt|Minced veal and pork, 15-20% fat, raw|kalvekød grisekød ground|.68
-749|Hamburgerryg|Smoked pork loin, cold cuts|pålæg|0
-693|Skinke, kogt, i skiver|Ham, cooked, sliced|pålæg kogt|0
 796|Lammekølle, afpudset, rå|Leg of lamb, trimmed, raw|lammekød|.74
 807|Kaninkød, råt|Rabbit, raw||.75
 738|Andebryst uden skind, råt|Duck breast without skin, raw||.75
+982|Medisterpølse, rå|Danish pork sausage, raw|medister grisekød svinekød|.75
+1137|Bacon i skiver, rå|Bacon, sliced, raw||0
+1143|Wienerpølse|Wiener sausage|pølse pølser hotdog|0
+597|Kødboller|Meatballs, boiled|boller i karry|0
+@Fisk og skaldyr|Fish and shellfish
 1658|Laks, opdræt, rå|Salmon, farmed, raw|laksefilet fisk fish fillet|.80
 1659|Laks, vild (Stillehavet), rå|Salmon, wild (Pacific), raw|laksefilet fisk fish fillet|.80
 1552|Røget laks|Smoked salmon|koldrøget fisk fish|0
@@ -63,6 +64,9 @@
 1548|Tigerrejer, rå|Tiger prawns, raw|shrimp skaldyr|0
 1549|Tigerrejer, kogte|Tiger prawns, cooked|shrimp skaldyr|0
 1661|Blåmuslinger, kogte|Mussels, cooked|muslinger skaldyr|0
+1657|Fiskepinde (frost)|Fish fingers (frozen)|fisk|0
+1080|Paneret fiskefilet, stegt|Breaded fish fillet, fried|rødspætte fisk rødspættefilet|0
+@Æg, mælk og ost|Eggs, milk and cheese
 1662|Æg|Egg|hønseæg æg eggs whole|0
 215|Æggehvide|Egg white|æg whites|0
 1230|Æggeblomme|Egg yolk|æg|0
@@ -106,6 +110,31 @@
 1215|Flødeost|Cream cheese|smøreost ost philadelphia|0
 333|Rygeost, 1 % fedt|Smoked fresh cheese, 1% fat|ost|0
 1747|Valleproteinpulver|Whey protein powder|protein pulver whey shake|0
+1270|Yoghurt med jordbær|Strawberry yoghurt|frugtyoghurt yogurt|0
+1169|Frugtyoghurt, 1,5 % fedt|Fruit yoghurt, 1.5% fat|yogurt|0
+1205|Kakaomælk|Chocolate milk|cacaomælk matilde mælk|0
+1682|Koldskål|Koldskål (buttermilk dessert)|kærnemælk|0
+@Pålæg|Cold cuts and spreads
+749|Hamburgerryg|Smoked pork loin, cold cuts|pålæg|0
+693|Skinke, kogt, i skiver|Ham, cooked, sliced|pålæg kogt|0
+754|Kyllingepålæg af bryst|Chicken breast cold cuts|kylling skiver deli|0
+729|Kalkunpålæg af bryst|Turkey breast cold cuts|kalkun skiver deli|0
+828|Roastbeef|Roast beef, cold cuts|oksekød pålæg|0
+1010|Leverpostej|Liver paté|pålæg|0
+583|Leverpostej, fedtreduceret|Liver paté, reduced fat|pålæg let|0
+358|Spegepølse|Danish salami|pålæg spegepolse sausage|0
+489|Salami|Salami|pålæg pepperoni|0
+1158|Rullepølse|Rolled pork cold cuts|pålæg|0
+1918|Serranoskinke|Serrano ham|pålæg lufttørret skinke parma|0
+1942|Hønsesalat|Chicken salad spread|pålægssalat mayonnaise|0
+1945|Tunsalat|Tuna salad spread|pålægssalat mayonnaise tun|0
+1947|Æggesalat|Egg salad spread|pålægssalat mayonnaise æg|0
+1944|Skinkesalat|Ham salad spread|pålægssalat mayonnaise|0
+1946|Italiensk salat|Italian salad spread|pålægssalat mayonnaise|0
+1950|Karrysalat|Curry salad spread|pålægssalat mayonnaise|0
+393|Nøddecreme med kakao|Chocolate hazelnut spread|nutella chokolade|0
+997|Jordbærmarmelade|Strawberry jam|syltetøj marmelade|0
+@Brød, gryn, ris og kartofler|Bread, grains, rice and potatoes
 59|Havregryn|Oats|havre oatmeal porridge grød|0
 558|Havreklid|Oat bran||0
 461|Müsli uden tilsat sukker|Muesli, no added sugar|mysli|0
@@ -140,6 +169,10 @@
 1748|Riskiks|Rice cakes|riskager|0
 61|Hvedemel, fuldkorn|Wheat flour, wholegrain|grahamsmel mel|0
 1308|Hvedemel|Wheat flour|mel|0
+1063|Rundstykke|Breakfast roll|bolle brød morgenbrød|0
+223|Croissant|Croissant|brød morgenbrød|0
+230|Tebirkes|Tebirkes (poppy seed pastry)|brød birkes morgenbrød|0
+@Bønner, linser og plantebaseret|Beans, lentils and plant-based
 1816|Kidneybønner, kogte|Kidney beans, boiled|bønner røde cooked|0
 1810|Kidneybønner, dåse|Kidney beans, canned|bønner røde|0
 1814|Sorte bønner, dåse|Black beans, canned|bønner|0
@@ -158,6 +191,7 @@
 1786|Plantefars af soja|Plant-based mince, soy|soja vegansk vegan|0
 1790|Plantefars af ærteprotein|Plant-based mince, pea|vegansk vegan|0
 1793|Quornstykker|Quorn pieces (mycoprotein)|mycoprotein vegetar|0
+@Frugt og bær|Fruit and berries
 3|Banan|Banana|frugt fruit|0
 2|Æble|Apple|frugt fruit|0
 9|Pære|Pear|frugt fruit|0
@@ -195,6 +229,7 @@
 221|Svesker|Prunes|sveske frugt fruit|0
 348|Figen, tørret|Figs, dried|frugt fruit|0
 616|Avocado|Avocado||0
+@Grøntsager|Vegetables
 17|Broccoli, rå|Broccoli, raw|grønt|0
 914|Broccoli, kogt|Broccoli, boiled|grønt cooked|0
 14|Blomkål|Cauliflower|grønt|0
@@ -247,6 +282,7 @@
 317|Syltede agurker uden sukker|Pickled cucumber, no sugar|agurk pickles|0
 371|Oliven, grønne|Olives, green||0
 251|Oliven, sorte|Olives, black||0
+@Nødder, frø, olie og smør|Nuts, seeds, oil and butter
 35|Mandler|Almonds|nødder nuts mandel|0
 647|Valnødder|Walnuts|nødder nuts|0
 302|Hasselnødder|Hazelnuts|nødder nuts|0
@@ -273,6 +309,7 @@
 1685|Smørbar, let, 57 % fedt|Spreadable butter, light, 57% fat|smør kærgården|0
 1737|Minarine, 40 % fedt|Low-fat spread, 40% fat|margarine|0
 1733|Plantemargarine, 80 % fedt|Plant margarine, 80% fat|margarine|0
+@Sauce og tilbehør|Sauces and extras
 1176|Honning|Honey||0
 1262|Ketchup|Ketchup|tomatketchup|0
 204|Sennep|Mustard||0
@@ -280,3 +317,86 @@
 1958|Grøn pesto|Green pesto|basilikum basil|0
 1965|Mayonnaise, let|Mayonnaise, light|mayo|0
 1964|Mayonnaise|Mayonnaise|mayo|0
+1968|Remoulade|Remoulade||0
+459|Barbecuesauce|Barbecue sauce|bbq|0
+1961|Cæsardressing|Caesar dressing|salatdressing|0
+1952|Thousand Island-dressing|Thousand Island dressing|salatdressing|0
+1156|Olie-eddike-dressing|Vinaigrette|salatdressing|0
+77|Sukker|Sugar|melis|0
+@Fastfood og takeaway|Fast food and takeaway
+1646|Pizza med tomat og ost|Pizza, tomato and cheese|margherita fastfood takeaway|0
+1648|Pizza med salami|Pizza with salami|pepperoni fastfood takeaway|0
+1650|Pizza med kød|Pizza with meat|fastfood takeaway|0
+1970|Pizza med skinke og ananas|Pizza with ham and pineapple|hawaii fastfood takeaway|0
+1971|Pizza med kebab, salat og dressing|Pizza with kebab, salad and dressing|salatpizza fastfood takeaway|0
+1616|Burger|Burger|hamburger bøf fastfood|0
+1619|Cheeseburger|Cheeseburger|hamburger bøf fastfood|0
+1621|Kyllingeburger|Chicken burger|kylling fastfood|0
+847|Bøfsandwich|Danish beef sandwich with gravy|burger fastfood|0
+1209|Pommes frites|French fries|fritter chips fastfood|0
+1645|Kyllingenuggets|Chicken nuggets|kylling fastfood|0
+1644|Grillkylling uden dressing|Grilled chicken, takeaway|kylling fastfood|0
+1638|Dürum med kebab|Durum wrap with kebab|dyrum rulle shawarma fastfood|0
+1633|Pitabrød med kebab|Pita with kebab|shawarma fastfood|0
+1974|Shawarmakød|Shawarma meat|kebab kebabkød|0
+1641|Hotdog|Hot dog|pølse fastfood|0
+1640|Fransk hotdog|French hot dog|pølse fastfood|0
+1138|Parisertoast|Ham and cheese toastie|sandwich toast|0
+1622|Sandwich med kylling|Chicken sandwich|kylling fastfood|0
+1624|Sandwich med skinke og ost|Ham and cheese sandwich|fastfood|0
+1975|Sushi|Sushi|takeaway|0
+1979|Pad thai med rejer|Pad thai with prawns|nudler noodles takeaway|0
+1981|Wok med oksekød|Beef stir-fry|wokret takeaway|0
+1980|Kylling i rød karry|Red curry with chicken|thai takeaway|0
+1977|Butter chicken|Butter chicken|kylling indisk takeaway|0
+1972|Forårsrulle med grøntsager|Spring roll, vegetable|takeaway|0
+604|Forårsrulle med oksekød|Spring roll, beef|takeaway|0
+1978|Kyllingesalat, takeaway|Salad with chicken, takeaway|salat kylling|0
+208|Millionbøf|Danish mince in gravy|hakket oksekød|0
+@Slik, kager og snacks|Sweets, cakes and snacks
+839|Kartoffelchips|Crisps|chips franske kartofler snacks|0
+282|Popcorn|Popcorn|snacks|0
+1103|Flæskesvær|Pork rinds|snacks|0
+675|Mælkechokolade|Milk chocolate|chokolade slik lys|0
+1022|Mørk chokolade|Dark chocolate|chokolade slik|0
+1118|Vingummi|Wine gums|slik candy sweets|0
+1065|Lakrids|Liquorice|slik candy sweets|0
+903|Bolsjer|Boiled sweets|bolcher slik candy|0
+987|Skumfiduser|Marshmallows|slik candy|0
+787|Marcipan|Marzipan|slik|0
+330|Flødeboller|Flødebolle (chocolate marshmallow)|slik|0
+1930|Vaniljeis|Vanilla ice cream|is flødeis|0
+1935|Ispind med chokolade|Ice cream bar with chocolate|is magnum|0
+1574|Cookies|Cookies|småkager kage biscuits|0
+967|Mariekiks|Marie biscuits|kiks småkager|0
+1115|Digestivekiks|Digestive biscuits|kiks|0
+1591|Müslibar|Muesli bar|mysli snack|0
+276|Chokoladekage|Chocolate cake|kage brownie|0
+280|Wienerbrød|Danish pastry|kage|0
+279|Kanelsnegl|Cinnamon roll|kage wienerbrød snegl|0
+731|Kartoffelkage|Kartoffelkage (cream cake)|kage flødeskumskage|0
+351|Linse|Linse (custard tart)|kage|0
+1577|Pebernødder|Pebernødder (Christmas biscuits)|småkager jul|0
+1576|Brunkager|Brunkager (Christmas biscuits)|småkager jul|0
+@Drikkevarer|Drinks
+142|Kaffe, sort|Coffee, black||0
+115|Te uden sukker|Tea, no sugar||0
+1889|Sodavand|Soft drink|cola fanta soda|0
+1890|Sodavand, light|Soft drink, diet|cola max zero pepsi soda|0
+2384|Energidrik|Energy drink|red bull monster|0
+2385|Energidrik, sukkerfri|Energy drink, sugar-free|red bull monster|0
+1884|Iste|Iced tea|ice tea|0
+1863|Appelsinjuice|Orange juice|juice|0
+1866|Æblejuice|Apple juice|juice|0
+1872|Frugtsmoothie|Fruit smoothie||0
+1905|Øl, pilsner|Beer, lager (4-5%)|øl|0
+1907|Øl, guldøl|Beer, strong lager (5-6%)|øl|0
+1909|Øl, let|Beer, light|øl letøl|0
+1910|Øl, alkoholfri|Beer, alcohol-free|øl|0
+213|Rødvin|Red wine|vin|0
+164|Hvidvin, tør|White wine, dry|vin|0
+206|Rosévin|Rosé wine|vin|0
+246|Champagne og mousserende vin|Sparkling wine|vin cava prosecco bobler|0
+258|Vodka|Vodka|spiritus sprut|0
+313|Gin|Gin|spiritus sprut|0
+325|Rom|Rum|spiritus sprut|0
