@@ -38,6 +38,11 @@ with sync_playwright() as pw:
         p.click("#restMore");k=p.evaluate("__calls");ck(lang+" +30 s moves it",58000<k[-1][1]<=60000,k)
         p.click("#restStop");ck(lang+" Stop cancels it",p.evaluate("__calls").copy()[-1]=="stop")
         ck(lang+" fits the screen",overflow(p)==0)
+        # warm-up sets don't start the rest timer, real sets do
+        p.check("#restAuto");p.wait_for_timeout(50)
+        p.locator("#pickLog .btn.primary, #plAdd").first.click();p.wait_for_timeout(400);n0=len(p.evaluate("__calls"))
+        p.click("#list .wadd");p.fill('#list [data-wk="r"]',"8");p.locator('#list [data-wk="r"]').blur();p.wait_for_timeout(300);ck(lang+" a warm-up set doesn't start the rest timer",len(p.evaluate("__calls"))==n0,p.evaluate("__calls"))
+        r=p.locator('#list [data-k="r"]').first;r.fill("8");r.blur();p.wait_for_timeout(300);ck(lang+" a real set does",len(p.evaluate("__calls"))==n0+1,p.evaluate("__calls"));p.click("#restStop");p.uncheck("#restAuto")
         open_tab(p,"today");p.fill("#tdSteps","7000");p.dispatch_event("#tdSteps","input");p.evaluate("document.activeElement.blur()");p.wait_for_timeout(1500);ck(lang+" saves to the account",any("day_" in x for x in FS))
         # Scan label: what Google's reader gave for two test photos (a crinkled packet, a number wiped out by light)
         LAB=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"label_lines.json"),encoding="utf-8"));IMG=os.path.join(ROOT,"icons",[f for f in os.listdir(ROOT+"/icons") if f.endswith(".png")][0])
