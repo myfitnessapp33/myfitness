@@ -1,0 +1,282 @@
+795|Kylling uden skind, rå|Chicken without skin, raw|kyllingekød hakket hel meat|.75
+907|Kyllingebryst med skind, rå|Chicken breast with skin, raw|kylling bryst brystfilet|.72
+886|Kyllingelår med skind, rå|Chicken thigh with skin, raw|kylling overlår underlår leg|.72
+990|Kyllingevinger med skind, rå|Chicken wings with skin, raw|kylling|.74
+1740|Hakket kylling, 3-10 % fedt, rå|Minced chicken, 3-10% fat, raw|kyllingekød ground|.73
+1091|Kylling med skind, grillstegt|Chicken with skin, roasted|grillkylling grilled|0
+754|Kyllingepålæg af bryst|Chicken breast cold cuts|kylling skiver deli|0
+732|Kalkun uden skind, rå|Turkey without skin, raw|kalkunbryst kalkunkød breast|.75
+905|Hakket kalkun, 0-5 % fedt, rå|Minced turkey, 0-5% fat, raw|kalkunkød ground|.75
+1613|Hakket kalkun, 5-10 % fedt, rå|Minced turkey, 5-10% fat, raw|kalkunkød ground|.75
+729|Kalkunpålæg af bryst|Turkey breast cold cuts|kalkun skiver deli|0
+1611|Hakket oksekød, 5-10 % fedt, råt|Minced beef, 5-10% fat, raw|bøf ground hakkebøf|.73
+1739|Hakket oksekød, 8-12 % fedt, råt|Minced beef, 8-12% fat, raw|bøf ground hakkebøf|.73
+1067|Hakket oksekød, 15-20 % fedt, råt|Minced beef, 15-20% fat, raw|bøf ground hakkebøf|.70
+831|Oksemørbrad, rå|Beef tenderloin, raw|oksekød bøf steak fillet|.80
+805|Oksetyksteg, rå|Beef sirloin, raw|oksekød bøf steak tykstegsfilet rump|.80
+770|Okseinderlår, råt|Beef top round, raw|oksekød bøf steak|.72
+1759|Flanksteak, rå|Flank steak, raw|oksekød bøf beef|.81
+1149|Entrecote, rå|Rib eye steak, raw|oksekød bøf beef ribeye|.83
+871|Oksehøjreb, afpudset, rå|Rib eye steak, trimmed, raw|oksekød bøf beef højrebsfilet|.83
+1758|Oksecuvette, rå|Beef rump cap, raw|oksekød bøf steak roast|.80
+1040|Oksespidsbryst, rå|Beef brisket, raw|oksekød|.67
+944|Oksemellemskært, rå|Beef chuck, raw|oksekød|.70
+828|Roastbeef|Roast beef, cold cuts|oksekød pålæg|0
+1712|Kalveculotte, rå|Veal rump, raw|kalvekød|.80
+1754|Kalveinderlår, råt|Veal top round, raw|kalvekød wienerschnitzel|.75
+771|Svinemørbrad, rå|Pork tenderloin, raw|grisekød svinekød gris|.80
+739|Svinefilet uden fedt, rå|Pork loin, trimmed, raw|grisekød svinekød kotelet chop gris|.79
+949|Nakkekotelet, afpudset, rå|Pork neck chop, trimmed, raw|grisekød svinekød gris|.78
+724|Skinkeinderlår, råt|Pork leg, lean, raw|grisekød svinekød skinkekød schnitzel gris|.78
+734|Skinkemignon, rå|Pork leg mignon, raw|grisekød svinekød gris|.78
+945|Hakket grisekød, 5-10 % fedt, råt|Minced pork, 5-10% fat, raw|svinekød ground gris|.68
+1612|Hakket grisekød, 10-15 % fedt, råt|Minced pork, 10-15% fat, raw|svinekød ground gris|.68
+1076|Hakket grisekød, 15-20 % fedt, råt|Minced pork, 15-20% fat, raw|svinekød ground gris|.68
+1070|Hakket kalv og flæsk, 15-20 % fedt, råt|Minced veal and pork, 15-20% fat, raw|kalvekød grisekød ground|.68
+749|Hamburgerryg|Smoked pork loin, cold cuts|pålæg|0
+693|Skinke, kogt, i skiver|Ham, cooked, sliced|pålæg kogt|0
+796|Lammekølle, afpudset, rå|Leg of lamb, trimmed, raw|lammekød|.74
+807|Kaninkød, råt|Rabbit, raw||.75
+738|Andebryst uden skind, råt|Duck breast without skin, raw||.75
+1658|Laks, opdræt, rå|Salmon, farmed, raw|laksefilet fisk fish fillet|.80
+1659|Laks, vild (Stillehavet), rå|Salmon, wild (Pacific), raw|laksefilet fisk fish fillet|.80
+1552|Røget laks|Smoked salmon|koldrøget fisk fish|0
+1553|Varmrøget laks|Hot-smoked salmon|fisk fish|0
+72|Torskefilet, rå|Cod fillet, raw|fisk fish torsk|.80
+661|Sejfilet (frost), rå|Saithe fillet (frozen), raw|fisk fish sej coley pollock|.80
+582|Kuller, rå|Haddock, raw|fisk fish|.80
+45|Rødspætte, rå|Plaice, raw|fisk fish rødspættefilet|.80
+711|Helleflynder, rå|Halibut, raw|fisk fish|.80
+601|Sandart, rå|Zander, raw|fisk fish pike perch|.80
+774|Regnbueørred, rå|Rainbow trout, raw|ørred fisk fish|.80
+34|Makrel, rå|Mackerel, raw|fisk fish|.80
+48|Sild, rå|Herring, raw|fisk fish|.80
+904|Tun, rå|Tuna, raw|tunbøf fisk fish steak|.80
+825|Tun i vand, dåse|Tuna in water, canned|tunfisk fisk fish|0
+1088|Tun i olie, dåse|Tuna in oil, canned|tunfisk fisk fish|0
+960|Makrel i tomat, dåse|Mackerel in tomato sauce, canned|fisk fish pålæg|0
+1220|Røget makrel|Smoked mackerel|fisk fish|0
+924|Sardiner i tomat, dåse|Sardines in tomato sauce, canned|fisk fish|0
+1024|Marinerede sild|Pickled herring|kryddersild fisk fish|0
+598|Fiskefrikadelle|Fish cake|fiskefrikadeller fisk|0
+518|Rejer, kogte|Shrimp, cooked|prawns skaldyr|0
+1548|Tigerrejer, rå|Tiger prawns, raw|shrimp skaldyr|0
+1549|Tigerrejer, kogte|Tiger prawns, cooked|shrimp skaldyr|0
+1661|Blåmuslinger, kogte|Mussels, cooked|muslinger skaldyr|0
+1662|Æg|Egg|hønseæg æg eggs whole|0
+215|Æggehvide|Egg white|æg whites|0
+1230|Æggeblomme|Egg yolk|æg|0
+1693|Skyr naturel, 0,2 % fedt|Skyr, plain, 0.2% fat|yoghurt|0
+1598|Yoghurt naturel, 0,1 % fedt|Yoghurt, plain, 0.1% fat|yogurt|0
+1597|Yoghurt naturel, 1,5 % fedt|Yoghurt, plain, 1.5% fat|yogurt|0
+12|Yoghurt naturel, sødmælk|Yoghurt, plain, whole milk|yogurt|0
+1765|Græsk yoghurt, 2 % fedt|Greek yoghurt, 2% fat|yogurt tyrkisk turkish|0
+1764|Græsk yoghurt, 10 % fedt|Greek yoghurt, 10% fat|yogurt tyrkisk turkish|0
+1767|A38, 0,5 % fedt|A38 cultured milk, 0.5% fat|tykmælk|0
+1766|A38, 1,5 % fedt|A38 cultured milk, 1.5% fat|tykmælk|0
+170|Ymer naturel|Ymer, plain|surmælk cultured milk|0
+1153|Kefir|Kefir||0
+32|Kærnemælk|Buttermilk||0
+307|Kvark, mager|Quark, low fat|kvarg|0
+1679|Hytteost, 5+|Cottage cheese, 5+ (low fat)||0
+517|Hytteost, 20+|Cottage cheese, 20+||0
+1049|Skummetmælk|Skimmed milk|mælk|0
+1066|Minimælk|Milk, 0.5% fat|mælk mini|0
+33|Letmælk|Milk, 1.5% fat (semi-skimmed)|mælk|0
+6|Sødmælk|Whole milk|mælk|0
+1702|Sojadrik|Soy drink|sojamælk milk plantedrik plant|0
+1701|Havredrik|Oat drink|havremælk milk plantedrik plant|0
+1798|Mandeldrik|Almond drink|mandelmælk milk plantedrik plant|0
+1691|Risdrik|Rice drink|rismælk milk plantedrik plant|0
+303|Fløde, 9 %|Cream, 9%|kaffefløde madlavningsfløde|0
+483|Fløde, 13 %|Cream, 13%|madlavningsfløde cooking|0
+1174|Piskefløde, 38 %|Whipping cream, 38%|fløde|0
+300|Creme fraiche, 9 %|Crème fraîche, 9%|fraiche syrnet fløde creme|0
+671|Creme fraiche, 18 %|Crème fraîche, 18%|syrnet fløde creme|0
+1778|Skæreost, 10+ (6 %)|Sliced cheese, 6% fat (10+)|ost|0
+1203|Danbo, 20+|Danbo cheese, 20+|ost skæreost|0
+1259|Danbo, 30+|Danbo cheese, 30+|ost skæreost|0
+109|Danbo, 45+|Danbo cheese, 45+|ost skæreost|0
+321|Cheddar|Cheddar|ost cheese|0
+1299|Mozzarella, 30+|Mozzarella, 30+|ost cheese|0
+97|Mozzarella, 45+|Mozzarella, 45+|ost cheese|0
+309|Parmesan|Parmesan|ost cheese|0
+73|Feta, 40+|Feta, 40+|ost cheese|0
+1772|Flødeost, let|Cream cheese, light|smøreost ost philadelphia|0
+1215|Flødeost|Cream cheese|smøreost ost philadelphia|0
+333|Rygeost, 1 % fedt|Smoked fresh cheese, 1% fat|ost|0
+1747|Valleproteinpulver|Whey protein powder|protein pulver whey shake|0
+59|Havregryn|Oats|havre oatmeal porridge grød|0
+558|Havreklid|Oat bran||0
+461|Müsli uden tilsat sukker|Muesli, no added sugar|mysli|0
+395|Cornflakes|Cornflakes|morgenmad cereal|0
+1252|Hvide ris, ukogte|White rice, uncooked|ris rå tør dry raw jasmin basmati|0
+156|Brune ris, ukogte|Brown rice, uncooked|ris fuldkornsris rå tør dry raw|0
+1271|Parboiled ris, ukogte|Parboiled rice, uncooked|ris rå tør dry raw|0
+1973|Ris, kogte|Rice, boiled|hvide ris cooked|0
+305|Pasta, ukogt|Pasta, uncooked|spaghetti penne makaroni rå tør dry raw|0
+377|Fuldkornspasta, ukogt|Wholegrain pasta, uncooked|pasta spaghetti rå tør dry raw|0
+1296|Pasta, kogt|Pasta, boiled|spaghetti penne makaroni cooked|0
+283|Bulgur, ukogt|Bulgur, uncooked|rå tør dry raw|0
+1724|Quinoa, ukogt|Quinoa, uncooked|rå tør dry raw|0
+1730|Perlebyg, ukogt|Pearl barley, uncooked|rå tør dry raw byg|0
+1729|Perlespelt, ukogt|Pearl spelt, uncooked|rå tør dry raw|0
+67|Boghvede, ukogt|Buckwheat, uncooked|rå tør dry raw|0
+801|Kartoffel, kogt|Potato, boiled|kartofler potatoes cooked|0
+4|Kartoffel, rå|Potato, raw|kartofler potatoes|0
+714|Sød kartoffel, rå|Sweet potato, raw|søde kartofler batat potatoes|0
+1840|Søde kartoffelfritter (frost)|Sweet potato fries (frozen)|kartofler pommes|0
+1841|Kartoffelbåde (frost)|Potato wedges (frozen)|kartofler pommes|0
+1671|Rugbrød, fuldkorn|Rye bread, wholegrain|brød|0
+646|Rugbrød med kerner|Rye bread with seeds|brød fuldkorn|0
+1523|Groft hvedebrød|Brown wheat bread|brød fuldkornsbrød|0
+745|Groft toastbrød|Brown toast bread|brød fuldkorn|0
+701|Lyst toastbrød|White toast bread|brød|0
+722|Grovbolle|Brown bread roll|bolle brød boller|0
+1521|Franskbrød|White bread|hvedebrød brød|0
+1705|Pitabrød, groft|Pita bread, wholemeal|brød|0
+1704|Pitabrød, lyst|Pita bread, white|brød|0
+375|Knækbrød af rug|Rye crispbread|brød|0
+1748|Riskiks|Rice cakes|riskager|0
+61|Hvedemel, fuldkorn|Wheat flour, wholegrain|grahamsmel mel|0
+1308|Hvedemel|Wheat flour|mel|0
+1816|Kidneybønner, kogte|Kidney beans, boiled|bønner røde cooked|0
+1810|Kidneybønner, dåse|Kidney beans, canned|bønner røde|0
+1814|Sorte bønner, dåse|Black beans, canned|bønner|0
+1815|Hvide bønner, kogte|White beans, boiled|bønner cooked|0
+1808|Baked beans i tomatsauce|Baked beans in tomato sauce|bønner|0
+1812|Kikærter, dåse|Chickpeas, canned|bønner|0
+1803|Kikærter, tørrede|Chickpeas, dried|bønner ukogte|0
+1807|Grønne linser, dåse|Green lentils, canned|linser|0
+1799|Røde linser, tørrede|Red lentils, dried|linser ukogte|0
+1800|Grønne linser, tørrede|Green lentils, dried|linser ukogte|0
+1806|Edamamebønner|Edamame beans|sojabønner soy|0
+1821|Ærter (frost)|Peas (frozen)|grønne ærter|0
+1822|Grønne bønner (frost)|Green beans (frozen)|haricots verts|0
+272|Tofu|Tofu|soja soy|0
+1784|Seitan|Seitan|hvedeprotein|0
+1786|Plantefars af soja|Plant-based mince, soy|soja vegansk vegan|0
+1790|Plantefars af ærteprotein|Plant-based mince, pea|vegansk vegan|0
+1793|Quornstykker|Quorn pieces (mycoprotein)|mycoprotein vegetar|0
+3|Banan|Banana|frugt fruit|0
+2|Æble|Apple|frugt fruit|0
+9|Pære|Pear|frugt fruit|0
+70|Appelsin|Orange|frugt fruit|0
+560|Mandarin|Mandarin|clementin clementine frugt fruit|0
+54|Vindruer|Grapes|druer frugt fruit|0
+1858|Kiwi|Kiwi|frugt fruit|0
+1855|Ananas|Pineapple|frugt fruit|0
+1859|Mango|Mango|frugt fruit|0
+510|Papaya|Papaya|frugt fruit|0
+36|Vandmelon|Watermelon|melon frugt fruit|0
+1857|Honningmelon|Honeydew melon|frugt fruit|0
+1694|Galiamelon|Galia melon|frugt fruit|0
+1856|Grapefrugt|Grapefruit|frugt fruit|0
+1853|Fersken|Peach|frugt fruit|0
+610|Nektarin|Nectarine|frugt fruit|0
+1852|Blomme|Plum|frugt fruit|0
+1851|Abrikos|Apricot|frugt fruit|0
+1854|Kirsebær|Cherries|frugt fruit|0
+632|Granatæble|Pomegranate|frugt fruit|0
+578|Figen, frisk|Fig, fresh|frugt fruit|0
+1055|Passionsfrugt|Passion fruit|frugt|0
+21|Citron|Lemon|frugt fruit|0
+464|Lime|Lime|frugt fruit|0
+1|Jordbær|Strawberries|bær berries|0
+1848|Blåbær|Blueberries|bær berries|0
+1850|Hindbær|Raspberries|bær berries|0
+1849|Brombær|Blackberries|bær berries|0
+40|Ribs|Redcurrants|bær berries|0
+11|Solbær|Blackcurrants|bær berries|0
+1831|Bærblanding (frost)|Mixed berries (frozen)|bær bærmix|0
+533|Dadler, tørrede|Dates, dried|daddel frugt fruit|0
+880|Rosiner|Raisins|frugt fruit|0
+458|Abrikos, tørret|Apricots, dried|abrikoser frugt fruit|0
+221|Svesker|Prunes|sveske frugt fruit|0
+348|Figen, tørret|Figs, dried|frugt fruit|0
+616|Avocado|Avocado||0
+17|Broccoli, rå|Broccoli, raw|grønt|0
+914|Broccoli, kogt|Broccoli, boiled|grønt cooked|0
+14|Blomkål|Cauliflower|grønt|0
+24|Gulerod|Carrot|gulerødder carrots grønt|0
+388|Agurk|Cucumber|grønt|0
+52|Tomat|Tomato|tomater tomatoes grønt|0
+38|Rød peberfrugt|Red bell pepper|peberfrugt|0
+37|Grøn peberfrugt|Green bell pepper|peberfrugt|0
+1721|Gul peberfrugt|Yellow bell pepper|peberfrugt|0
+479|Icebergsalat|Iceberg lettuce|salat|0
+600|Romainesalat|Romaine lettuce|salat hjertesalat|0
+1492|Rucola|Rocket|salat arugula|0
+50|Spinat|Spinach||0
+1749|Spinat (frost)|Spinach (frozen)||0
+23|Grønkål|Kale|kål|0
+26|Hvidkål|White cabbage|kål|0
+44|Rødkål|Red cabbage|kål|0
+49|Spidskål|Pointed cabbage|kål|0
+41|Rosenkål|Brussels sprouts|kål|0
+573|Kinakål|Chinese cabbage|kål|0
+643|Pak choi|Pak choi|bok choy|0
+716|Løg|Onion|zittauerløg|0
+740|Forårsløg|Spring onions|løg|0
+824|Porre|Leek|porrer|0
+56|Squash|Courgette|zucchini|0
+69|Aubergine|Aubergine|eggplant|0
+961|Champignon|Mushrooms|svampe|0
+64|Grønne asparges|Green asparagus|asparges|0
+764|Grønne bønner|Green beans|haricots verts|0
+55|Grønne ærter|Green peas|ærter|0
+1061|Sukkerærter|Mangetout|ærter snow peas|0
+13|Bladselleri|Celery|selleri|0
+46|Knoldselleri|Celeriac|selleri|0
+43|Rødbede|Beetroot|rødbeder|0
+937|Pastinak|Parsnip||0
+976|Persillerod|Parsley root||0
+950|Jordskok|Jerusalem artichoke|jordskokker|0
+39|Radise|Radish|radiser|0
+65|Fennikel|Fennel||0
+1744|Hokkaidogræskar|Hokkaido pumpkin|græskar squash|0
+1745|Butternutsquash|Butternut squash|græskar pumpkin|0
+31|Majskolbe|Corn on the cob|majs|0
+1164|Majs, dåse|Sweetcorn, canned||0
+1820|Majs (frost)|Sweetcorn (frozen)||0
+1836|Wokgrønt (frost)|Stir-fry vegetables (frozen)|wokmix grøntsager|0
+1824|Broccoli (frost)|Broccoli (frozen)|grønt|0
+1823|Blomkål (frost)|Cauliflower (frozen)|grønt|0
+596|Flåede tomater, dåse|Peeled tomatoes, canned|hakkede tomater chopped|0
+1246|Tomatpuré|Tomato purée|tomatpure puree|0
+317|Syltede agurker uden sukker|Pickled cucumber, no sugar|agurk pickles|0
+371|Oliven, grønne|Olives, green||0
+251|Oliven, sorte|Olives, black||0
+35|Mandler|Almonds|nødder nuts mandel|0
+647|Valnødder|Walnuts|nødder nuts|0
+302|Hasselnødder|Hazelnuts|nødder nuts|0
+815|Cashewnødder, ristede|Cashews, roasted|nødder nuts|0
+150|Peanuts|Peanuts|jordnødder nødder nuts|0
+864|Peanuts, ristede og saltede|Peanuts, roasted and salted|jordnødder nødder nuts|0
+328|Pistacienødder|Pistachios|nødder nuts|0
+515|Pekannødder|Pecans|nødder nuts|0
+692|Paranødder|Brazil nuts|nødder nuts|0
+806|Pinjekerner|Pine nuts||0
+1162|Peanutbutter|Peanut butter|jordnøddesmør|0
+1699|Tahin|Tahini|sesam|0
+1728|Chiafrø|Chia seeds||0
+149|Hørfrø|Flaxseed|linseed|0
+438|Solsikkekerner|Sunflower seeds|solsikkefrø|0
+1507|Græskarkerner|Pumpkin seeds||0
+370|Sesamfrø|Sesame seeds||0
+1467|Olivenolie|Olive oil|olie|0
+1483|Rapsolie|Rapeseed oil|olie canola|0
+1382|Solsikkeolie|Sunflower oil|olie|0
+1440|Kokosolie|Coconut oil|olie|0
+1052|Smør|Butter||0
+1684|Smørbar, 75 % fedt|Spreadable butter, 75% fat|smør kærgården|0
+1685|Smørbar, let, 57 % fedt|Spreadable butter, light, 57% fat|smør kærgården|0
+1737|Minarine, 40 % fedt|Low-fat spread, 40% fat|margarine|0
+1733|Plantemargarine, 80 % fedt|Plant margarine, 80% fat|margarine|0
+1176|Honning|Honey||0
+1262|Ketchup|Ketchup|tomatketchup|0
+204|Sennep|Mustard||0
+92|Sojasauce|Soy sauce|soya|0
+1958|Grøn pesto|Green pesto|basilikum basil|0
+1965|Mayonnaise, let|Mayonnaise, light|mayo|0
+1964|Mayonnaise|Mayonnaise|mayo|0

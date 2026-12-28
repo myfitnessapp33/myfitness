@@ -14,3 +14,4 @@ Everything a new chat needs, in one place. This branch is never published; the w
 - `label/`: `build_reader.py` + `worker.src.js` make `ocr/reader/` of the web app; `gen*.py` draw label photos, `offscore.js`, `rows.js` and `score.py` judge them (paths from the old workspace).
 - `patches/`: how the last changes were made.
 Launch = update this branch too.
+- `foods/` (28 Dec, in the test area, not launched): the standard foods. `load.py` reads DTU's FCDB_6.1_Dataset.xlsx (he has it; not in the repo) into all.json, `picks.txt` = the chosen foods (DTU id | Danish | English | search words | cooked/raw weight), `pick.py` makes `foods.json`, `patch_foods.py in.html foods.json out.html` puts them in the launched page (`app/index.html`). Test: `tools/std_test.py`.

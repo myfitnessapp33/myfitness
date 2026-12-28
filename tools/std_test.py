@@ -1,0 +1,38 @@
+"""Standard foods in the food search. python3 std_test.py index.html"""
+import sys,json,datetime;sys.path.insert(0,'.')
+from mfkit import *
+HTML=sys.argv[1];D=iso(datetime.date.today());FK="food_"+D[:7];res=[]
+def ck(n,ok,d=""):res.append(bool(ok));print(("PASS " if ok else "FAIL ")+n+("" if ok else " - "+str(d)))
+with sync_playwright() as pw:
+  br=launch(pw)
+  for lang in("en","da"):
+    en=lang=="en";s=Store(seed_docs());ctx,p,errs=open_device(br,HTML,s,lang=lang);open_tab(p,"lib")
+    def typ(sel,v):p.fill(sel,v);p.dispatch_event(sel,"input");p.wait_for_timeout(150)
+    L=lambda sel:p.evaluate("s=>[...document.querySelectorAll(s+' li')].map(l=>l.innerText.replace(/\\n/g,' | '))",sel)
+    typ("#ofName","kyllingebryst uden" if not en else "chicken breast without");l=L("#ofList");print(l)
+    ck(lang+" heading, raw line, cooked line",len(l)==3 and ("STANDARD" in l[0].upper()),l)
+    p.locator("#ofPanel").screenshot(path="/tmp/std-%s-list.png"%lang)
+    p.click("#ofList li:nth-child(2)");p.wait_for_timeout(150)
+    ck(lang+" raw: per 100 g with a weighing tip",p.input_value("#ofKcal")=="120" and p.input_value("#ofBasis")=="100" and ("before" if en else "før") in p.inner_text("#ofMsg"),p.inner_text("#ofMsg"))
+    typ("#ofName","bryst kyl uden");ck(lang+" words in any order, Danish works in both",len(L("#ofList"))==3,L("#ofList"))
+    p.click("#ofList li:nth-child(3)");typ("#ofGrams","144")
+    ck(lang+" 144 g cooked = 200 g raw",abs(240-p.evaluate("+document.querySelector('#ofSum').textContent.match(/(\\d+) kcal/)[1]"))<=1,p.inner_text("#ofSum"))
+    p.locator("#ofPanel").screenshot(path="/tmp/std-%s-pick.png"%lang)
+    p.click("#ofAdd");p.wait_for_timeout(1300);it=s.docs[FK]["items"][-1];ck(lang+" logged under a name that says cooked",("cooked" if en else "tilberedt") in it["name"] and it["name"].endswith("(144 g)") and abs(it["p"]-45)<.3,it)
+    typ("#ofName","rug");l=L("#ofList");hd=[i for i,x in enumerate(l) if "STANDARD" in x.upper()];ck(lang+" own saved food above the standard foods",any(x.startswith("Rugbrød |") for x in l[:hd[0]]),l)
+    typ("#ofName","r");ck(lang+" one letter doesn't open the standard list",not any("STANDARD" in x.upper() for x in L("#ofList")))
+    typ("#ofName","rice boiled" if en else "ris kogte");p.click("#ofList li[data-oi]:last-child");p.click("#ofSave");p.wait_for_timeout(1300)
+    ck(lang+" Add and save puts it in My foods per 100 g",any(f["kcal"]==133 and f["b"]==100 for f in s.docs["foodlib"]["favs"]))
+    typ("#mealFavQ","laks opdræt");l=L("#mealFavList");ck(lang+" Build a meal finds them",len(l)==3,l)
+    p.locator("#mealFavList").screenshot(path="/tmp/std-%s-meal.png"%lang)
+    p.click("#mealFavList li:nth-child(2)");typ("#mealGrams","150");p.click("#mealFavAdd");p.wait_for_timeout(200)
+    ck(lang+" added to the meal, scaled","342" in p.inner_text("#mealDraft"),p.inner_text("#mealDraft"))
+    p.evaluate("document.activeElement.blur()");p.wait_for_timeout(300)
+    for q,want in ((("ægg","Æggehvide"),("skyr","Skyr naturel"),("kart","Kartoffel, kogt"),("havre","Havregryn"),("okse","Oksemørbrad"),("oliven","Olivenolie"),("sød k","Sød kartoffel")) if not en else (("egg","Egg"),("skyr","Skyr, plain"),("potato","Potato, boiled"),("oat","Oats"),("beef","Beef tenderloin"),("olive","Olive oil"),("sweet p","Sweet potato"))):
+      typ("#ofName",q);l=L("#ofList");ck(lang+" search "+q,any(x.startswith(want) for x in l),l)
+      if q in("kart","beef"):p.locator("#ofList").screenshot(path="/tmp/std-%s-long.png"%lang)
+    typ("#ofName","")
+    ck(lang+" credit shown","DTU" in p.inner_text("#stdCredit") if not en else "Technical University" in p.inner_text("#stdCredit"))
+    ck(lang+" no overflow, no errors",p.evaluate("document.documentElement.scrollWidth<=innerWidth") and not errs,errs)
+    ctx.close()
+print("%d/%d passed"%(sum(res),len(res)));sys.exit(not all(res))
