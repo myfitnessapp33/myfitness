@@ -1,0 +1,1 @@
+for i in $(seq 55); do s=$(gh api "repos/myfitnessapp33/myfitness/actions/runs?branch=emu-test&per_page=1" --jq '.workflow_runs[0]|"\(.status) \(.conclusion) \(.id)"'); case "$s" in completed*) break;; esac; sleep 10; done; echo $s; cd /home/claude/emu; git fetch -q origin emu-test; git reset -q --hard FETCH_HEAD
