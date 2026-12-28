@@ -15,3 +15,4 @@ Everything a new chat needs, in one place. This branch is never published; the w
 - `patches/`: how the last changes were made.
 Launch = update this branch too.
 - `foods/` (28 Dec, in the test area, not launched): the standard foods. `load.py` reads DTU's FCDB_6.1_Dataset.xlsx (he has it; not in the repo) into all.json, `picks.txt` = the chosen foods (DTU id | Danish | English | search words | cooked/raw weight), `pick.py` makes `foods.json`, `patch_foods.py in.html foods.json out.html` puts them in the launched page (`app/index.html`). Test: `tools/std_test.py`.
+- `card/patch_card.py in.html out.html` (28 Dec, in the test area, not launched): warm-up sets and exercise notes. Run it on the result of `foods/patch_foods.py`; the two together turn `app/index.html` (launched 27 Dec) into the test area. Test: `tools/card_test.py`.

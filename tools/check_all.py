@@ -12,7 +12,7 @@ sys.argv=[sys.argv[0]]+[os.path.abspath(a) if os.path.exists(a) else a for a in 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 html=sys.argv[1];pwa=sys.argv[sys.argv.index('--pwa')+1] if '--pwa' in sys.argv else None
 runs=[('static',['static_check.py',html]),('smoke',['smoke.py',html]),('sync_en',['sync_test.py',html]),('sync_da',['sync_test.py',html,'--lang','da'])]
-runs+=[(n,[n+'_test.py',html]) for n in('oneoff','week','guide','rename','builtin','weekrun','limit','programs','timed','settings','level','anim','gen','nav','std')]
+runs+=[(n,[n+'_test.py',html]) for n in('oneoff','week','guide','rename','builtin','weekrun','limit','programs','timed','settings','level','anim','gen','nav','std','card')]
 if pwa:runs+=[('pwa',['pwa_test.py',pwa]),('launch',['launch_test.py',html,pwa])]
 log=open('/tmp/check_all.txt','w')
 def say(t):print(t,flush=True);log.write(t+'\n');log.flush()
