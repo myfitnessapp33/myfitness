@@ -8,6 +8,7 @@ A run fails on a non-zero exit or any FAIL/OVERFLOW/ERROR line. Full output: /tm
 """
 import sys,os,re,time,subprocess
 from concurrent.futures import ThreadPoolExecutor
+sys.argv=[sys.argv[0]]+[os.path.abspath(a) if os.path.exists(a) else a for a in sys.argv[1:]]   # also from relative paths
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 html=sys.argv[1];pwa=sys.argv[sys.argv.index('--pwa')+1] if '--pwa' in sys.argv else None
 runs=[('static',['static_check.py',html]),('smoke',['smoke.py',html]),('sync_en',['sync_test.py',html]),('sync_da',['sync_test.py',html,'--lang','da'])]

@@ -7,7 +7,7 @@ Everything a new chat needs, in one place. This branch is never published; the w
     cd kit/tools && python3 check_all.py ../app/index.html --pwa ../../web      # 20 runs, about 8 minutes; result also in /tmp/check_all.txt
 
 - `app/index.html`: the test area's page as of the last launch (the live page is the same with the title "My Fitness"). Check the artifact's version id first: he may have edited it.
-- `tools/`: all tests (`nav_test.py` bar and menu, `update_test.py` old web app -> new) and `make_index.py` (artifact page -> web app page).
+- `tools/`: all tests (`nav_test.py` bar and menu, `update_test.py OLD NEW`: two web app folders without .git) and `make_index.py` (artifact page -> web app page).
 - `mock/`: stand-ins for the database and Firebase.
 - Android: check out `android`, then `python3 android-app/tools/www_test.py <this folder>`.
 - `phones/`: virtual Android phones on GitHub (`emu.yml`, `run.sh`, `js.mjs`, `push.sh`; `nav_run.sh`, `ocr_run.sh` and `raw_run.sh` are test scripts for it) and Safari's engine (`safari.yml`). The paths in `push.sh` are from the old workspace.
