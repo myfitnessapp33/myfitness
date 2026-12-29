@@ -17,14 +17,13 @@ with sync_playwright() as pw:
     tabs=p.evaluate("[...document.querySelectorAll('.tab[data-sec=food]')].filter(b=>!b.hidden).map(b=>b.id)")
     ck(lang+" Food section tabs = My foods, Macros, Saved meals",tabs==["tabLib","tabMacro","tabSvFood"],tabs)
     ck(lang+" opens on My foods with Changes in food at top",p.is_visible("#ofPanel") and p.evaluate("document.querySelector('#paneLib').firstElementChild.id")=="ofPanel")
-    # the ▾ button lists every saved food A–Z without typing; picking fills the form
-    p.click("#ofAll");p.wait_for_timeout(200)
+    # the ▾ button opens the groups (more in std_test.py); picking fills the form
+    p.click("#ofAll");p.wait_for_timeout(200);p.click('#ofList [data-sg="own"]');p.wait_for_timeout(150)
     allv=p.evaluate("[...document.querySelectorAll('#ofList li[data-oi]')].map(l=>l.firstChild.textContent)")
-    grp=p.evaluate("[...document.querySelectorAll('#ofList li.ofgrp')].length")
-    ck(lang+" ▾ lists saved meals, then saved foods, A–Z, under two headings",allv==["Morgenmad - Skyr og rugbrød","Proteinbar","Rugbrød","Skyr (Rema)"] and grp==2,(allv,grp))
+    ck(lang+" ▾, My own foods: A–Z",allv==["Proteinbar","Rugbrød","Skyr (Rema)"],allv)
     p.click("#ofAll");p.wait_for_timeout(150)
     ck(lang+" ▾ again closes the list",p.is_hidden("#ofList"))
-    p.click("#ofAll");p.wait_for_timeout(150);p.click('#ofList li[data-oi="3"]');p.wait_for_timeout(150)
+    p.click("#ofAll");p.wait_for_timeout(150);p.click('#ofList [data-sg="own"]');p.wait_for_timeout(150);p.click('#ofList li[data-oi="2"]');p.wait_for_timeout(150)
     ck(lang+" picking from ▾ fills a per-100 g food",p.input_value("#ofName")=="Skyr (Rema)" and p.input_value("#ofBasis")=="100" and p.input_value("#ofKcal")=="63",(p.input_value("#ofName"),p.input_value("#ofBasis"),p.input_value("#ofKcal")))
     p.click("#ofAll");p.wait_for_timeout(150);p.click("#ofDate");p.wait_for_timeout(150)
     ck(lang+" tapping elsewhere closes the list",p.is_hidden("#ofList"))
@@ -32,7 +31,7 @@ with sync_playwright() as pw:
     p.select_option("#ofBasis","0");p.dispatch_event("#ofBasis","change")
     # a saved meal from the card: one entry in the chosen category, numbers locked
     p.evaluate("document.activeElement && document.activeElement.blur()");p.wait_for_timeout(300)
-    p.click("#ofAll");p.wait_for_timeout(150);p.click('#ofList li[data-oi="0"]');p.wait_for_timeout(200)
+    p.click("#ofAll");p.wait_for_timeout(150);p.click('#ofList [data-sg="meals"]');p.wait_for_timeout(150);p.click('#ofList li[data-oi="0"]');p.wait_for_timeout(200)
     ck(lang+" picking a meal sets its category and locks the numbers",p.input_value("#ofMeal")=="Breakfast" and p.is_disabled("#ofKcal") and p.is_disabled("#ofBasis") and p.is_disabled("#ofSave") and p.input_value("#ofKcal")=="377.5" and p.evaluate("document.querySelector('#ofSave').getBoundingClientRect().height<50"),(p.input_value("#ofMeal"),p.input_value("#ofKcal")))
     print("  meal sum:",p.inner_text("#ofSum"),"| save:",p.inner_text("#ofSave"))
     p.select_option("#ofMeal","Dinner");p.dispatch_event("#ofMeal","change");n0=len(items(store))
@@ -66,12 +65,6 @@ with sync_playwright() as pw:
     ck(lang+" group headings left-aligned, no overflow",p.evaluate("[...document.querySelectorAll('#libMeals h3.mlgrp')].every(h=>getComputedStyle(h).textAlign==='left')") and overflow(p)==0)
     p.mouse.move(0,0);p.locator("#paneSvFood").screenshot(path="/tmp/savedmeals-%s.png"%lang)
     open_tab(p,"lib")
-    # Saved foods is now for editing/removing only
-    ck(lang+" Saved foods has no Add-to-day strip",p.query_selector("#libDate") is None and p.query_selector("#libMeal") is None)
-    p.click("#libFavBtn");p.wait_for_timeout(150);p.click("#libFavList li >> nth=0");p.wait_for_timeout(200)
-    acts=p.evaluate("[...document.querySelectorAll('#libFavCard [data-act]')].map(b=>b.dataset.act)")
-    ck(lang+" picked saved food offers Edit, Clear, Remove only",acts==["lfedit","lfclr","lfrm"],acts)
-    p.click('#libFavCard [data-act="lfclr"]');p.wait_for_timeout(150)
     # serving one-off, add only
     typ(p,"#ofName","Pizza Margherita");typ(p,"#ofKcal","850");typ(p,"#ofP","32");typ(p,"#ofC","98");typ(p,"#ofF","34");p.select_option("#ofMeal","Dinner");p.dispatch_event("#ofMeal","change")
     ck(lang+" grams disabled for one serving",p.is_disabled("#ofGrams"))

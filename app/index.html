@@ -416,14 +416,12 @@ select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius
 .li .dn{margin:0;font-size:14px;color:var(--muted)}
 .mdform label{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .mdform .dayhead{margin:0}
-/* Saved foods picker: our own list instead of the phone's dropdown, so the text can be small and every food stays on one line. */
+/* Food picker: our own list instead of the phone's dropdown, so the text can be small and every food stays on one line. */
 .fpick{position:relative}
 .fpick-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:15px;text-align:left;cursor:pointer}
 .fpick-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpick-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:55vh;overflow-y:auto;margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .fpick-list li{padding:9px 12px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.fpick-list li.stdsw{position:sticky;top:-4px;z-index:1;display:flex;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
-.stdsw button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:600 14px var(--body,inherit);cursor:pointer}.stdsw button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .fpick-list li.stdg{display:flex;justify-content:space-between;align-items:center;min-height:42px;font-size:15px}.fpick-list li.stdb{justify-content:flex-start;gap:8px;color:var(--accent);font-weight:600}
 #mealFavPick{min-width:0;max-width:100%}#mealFavBtn{max-width:100%;min-width:0}#mealFavBtnTxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpick-list li:hover{background:var(--field)}
@@ -431,14 +429,9 @@ select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius
 .fpick-list li.none{color:var(--muted);cursor:default}
 /* search field above a saved-foods dropdown: typing narrows the list to names containing the text */
 .fq{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:15px}
-#libFavs .li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px}
-#libFavs .li .top{flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-width:0}
-#libFavs .li .top h3{overflow-wrap:anywhere}
-#libFavs .li .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
-@media (max-width:520px){
-  #libFavs .li{grid-template-columns:1fr}
-  #libFavs .li .acts{justify-content:flex-start}
-}
+.ofown{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--muted)}
+.ofown[hidden]{display:none}
+.ofown .rm{margin:0}
 #paneSaved{display:flex;flex-direction:column;gap:16px}
 #savedList{display:flex;flex-direction:column;gap:12px}
 .spx>summary{min-height:48px;padding:0 14px;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--glass);font-weight:500;cursor:pointer;list-style:none}
@@ -647,11 +640,12 @@ tr:last-child td{border-bottom:0}
         <button class="btn" id="ofToday" type="button">Today</button>
       </div>
       <h3 class="ofh">Add food to this day</h3>
-      <p class="note" style="margin:0">Type a name to search your own foods and the standard foods, or tap ▾ to browse them. You can also enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.</p>
+      <p class="note" style="margin:0">Type a name to search all foods, or tap ▾ to browse them by group. Pick one of your own to edit or remove it. You can also enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.</p>
       <div class="dayhead">
         <div class="f wide fpick" id="ofPick"><label for="ofName" data-da="Fødevare">Food</label><div class="ofrow"><input type="text" id="ofName" maxlength="60" autocomplete="off" placeholder="For example Pizza Margherita" role="combobox" aria-autocomplete="list" aria-controls="ofList" aria-expanded="false"><button type="button" class="btn ofall" id="ofAll" aria-label="Show all saved meals and foods" aria-controls="ofList" aria-expanded="false">&#9662;</button></div><ul class="fpick-list" id="ofList" role="listbox" aria-label="Saved foods and foods logged before" hidden></ul></div>
         <div class="f"><label for="ofMeal">Meal</label><select id="ofMeal"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack" selected>Snack</option></select></div>
       </div>
+      <div class="ofown" id="ofOwn" hidden></div>
       <div class="dayhead">
         <div class="f"><label for="ofBasis">Numbers are for</label><select id="ofBasis"><option value="0" selected>One serving</option><option value="100">100 g</option></select></div>
         <div class="f"><label for="ofGrams">Amount (g)</label><input type="number" id="ofGrams" inputmode="decimal" min="0" step="1" placeholder="100" disabled></div>
@@ -675,18 +669,6 @@ tr:last-child td{border-bottom:0}
       <p class="note" id="stdCredit" style="margin:0;font-size:12px">Standard foods: The Danish Food Composition Database (fcdb.fooddata.dk), version 6.1, May 2026, National Food Institute, Technical University of Denmark (CC BY 4.0). Chicken breast without skin: USDA FoodData Central. We picked the foods, shortened the names and estimated the cooked weights.</p>
     </div>
     <div class="panel">
-      <h2 class="sec">Saved foods</h2>
-      <p class="note">Pick a saved food to edit or remove it. To add food to a day, use Changes in food above.</p>
-    <div class="lib" id="libFavs">
-      <div class="fpick" id="libFavPick" hidden>
-        <input type="search" class="fq" id="libFavQ" autocomplete="off" placeholder="Search saved foods" aria-label="Search saved foods">
-        <button type="button" class="fpick-btn" id="libFavBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="libFavList"><span id="libFavBtnTxt"></span><span aria-hidden="true">&#9662;</span></button>
-        <ul class="fpick-list" id="libFavList" role="listbox" aria-label="Choose a saved food" hidden></ul>
-      </div>
-      <div class="lib" id="libFavCard"></div></div>
-      <p class="note" id="libMsg" role="status"></p>
-    </div>
-    <div class="panel">
       <h2 class="sec" id="libFormTitle">Save a food</h2>
       <div class="scanbox" id="scanBox" hidden>
         <button class="btn" id="scanBtn" type="button">&#128247; Scan label from a photo</button>
@@ -697,6 +679,7 @@ tr:last-child td{border-bottom:0}
         <div class="f"><label for="libBasis">Numbers are for</label><select id="libBasis"><option value="100">100 g</option><option value="0">One serving</option></select></div>
         <div class="f wide"><label for="libName" data-da="Fødevare">Food</label><input type="text" id="libName" maxlength="60" autocomplete="off" placeholder="For example Greek yoghurt"></div>
       </div>
+      <div class="dayhead"><div class="f wide"><label for="libGroup">Group</label><select id="libGroup"></select></div></div>
       <div class="dayhead">
         <div class="f"><label for="libKcal">Calories (kcal)</label><input type="number" id="libKcal" inputmode="numeric" min="0" step="1" placeholder="130"></div>
         <div class="f"><label for="libP">Protein (g)</label><input type="number" id="libP" inputmode="decimal" min="0" step="0.1" placeholder="optional"></div>
@@ -713,7 +696,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="panel">
       <h2 class="sec" id="mealTitle">Build a meal</h2>
-      <p class="note">Put foods together once and add the whole meal in one tap. Search your saved foods and the standard foods below.</p>
+      <p class="note">Put foods together once and add the whole meal in one tap. Search all foods below.</p>
       <div class="dayhead">
         <div class="f wide"><label for="mealName">Meal name</label><input type="text" id="mealName" maxlength="40" autocomplete="off" placeholder="For example Post-workout shake"></div>
         <div class="f"><label for="mealType">Category</label><select id="mealType"><option value="" disabled selected>Choose</option><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select></div>
@@ -722,7 +705,7 @@ tr:last-child td{border-bottom:0}
         <div class="fpick" id="mealFavPick" style="flex:1 1 100%">
           <input type="search" class="fq" id="mealFavQ" autocomplete="off" placeholder="Search foods" aria-label="Search foods to add">
           <button type="button" class="fpick-btn" id="mealFavBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="mealFavList"><span id="mealFavBtnTxt"></span><span aria-hidden="true">&#9662;</span></button>
-          <ul class="fpick-list" id="mealFavList" role="listbox" aria-label="Choose a saved food to add" hidden></ul>
+          <ul class="fpick-list" id="mealFavList" role="listbox" aria-label="Choose a food to add" hidden></ul>
         </div>
         <input type="number" id="mealGrams" inputmode="decimal" min="0" step="1" placeholder="grams" aria-label="Grams, for foods saved per 100 g" style="width:6rem">
         <button class="btn" id="mealFavAdd" type="button" disabled>Add food to meal</button>
@@ -1568,7 +1551,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   /* stored values stay in English; these are the Danish names shown on screen */
   var GL=DA?{Chest:"Bryst",Back:"Ryg",Legs:"Ben",Shoulders:"Skuldre",Arms:"Arme",Core:"Core"}:{};function gl(g){return GL[g]||g}
   var ML=DA?{Breakfast:"Morgenmad",Lunch:"Frokost",Dinner:"Aftensmad",Snack:"Snack"}:{};
-  var TXT={"Standard foods: The Danish Food Composition Database (fcdb.fooddata.dk), version 6.1, May 2026, National Food Institute, Technical University of Denmark (CC BY 4.0). Chicken breast without skin: USDA FoodData Central. We picked the foods, shortened the names and estimated the cooked weights.": "Standardfødevarer: Den Danske Fødevaredatabase (fcdb.fooddata.dk), version 6.1, maj 2026, DTU Fødevareinstituttet (CC BY 4.0). Kyllingebryst uden skind: USDA FoodData Central. Vi har udvalgt fødevarerne, forkortet navnene og anslået vægten efter tilberedning.", "Loading your workouts": "Indlæser dine træninger", "Your saved workouts have not loaded yet. You can add exercises as soon as they do, so nothing gets overwritten.": "Dine gemte træninger er ikke indlæst endnu. Du kan tilføje øvelser, så snart de er indlæst, så intet bliver overskrevet.", "Training": "Træning", "Running": "Løb", "Food": "Mad", "Daily Tracker": "Daglig tracker", "Weekly Overview": "Ugeoversigt", "Workout": "Træningspas", "Create Workout": "Opret træning", "Progress": "Fremskridt", "My foods": "Mine fødevarer", "Saved meals": "Gemte måltider", "Macro Tracker": "Makrotracker", "Macros": "Makroer", "Saved workout plans": "Gemte træningsplaner", "Today": "I dag", "Steps": "Skridt", "Daily step target": "Dagligt skridtmål", "Sleep": "Søvn", "h": "t", "Sleep quality (1-10)": "Søvnkvalitet (1-10)", "Water (L)": "Vand (L)", "Weight (kg)": "Vægt (kg)", "Notes": "Noter", "Changes in food": "Ændringer i mad", "Ate less, or skipped something? Tap Change on a food or meal to set the grams or take items off this day.": "Spiste du mindre, eller sprang du noget over? Tryk på Ret ud for en fødevare eller et måltid for at ændre mængden eller fjerne noget fra dagen.", "Plan name": "Plannavn", "Clear": "Ryd", "Day name": "Dagens navn", "Remove day": "Fjern dag", "Run tracker": "Løbetracker", "Length (km)": "Distance (km)", "Run time": "Løbetid", "Add to tracker": "Tilføj til tracker", "Enter what you ran.": "Indtast, hvad du løb.", "Periodic Macro Target": "Periodisk makromål", "Set your calorie and macro targets for a set period of time, for example a cut or a bulk. On days inside a period, the tracker shows how much is left. If periods overlap, the one that started last wins, and you'll be asked to confirm before saving one that overlaps.": "Angiv dine kalorie- og makromål for en bestemt periode, f.eks. et cut eller en bulk. På dage i en periode viser trackeren, hvor meget der er tilbage. Hvis perioder overlapper, gælder den, der startede sidst, og du bliver bedt om at bekræfte, før du gemmer en, der overlapper.", "From": "Fra", "To": "Til", "Calories (kcal)": "Kalorier (kcal)", "Carbs (g)": "Kulhydrat (g)", "Fat (g)": "Fedt (g)", "Calculate calories from macros": "Beregn kalorier ud fra makroer", "Save period": "Gem periode", "Meal": "Måltid", "Breakfast": "Morgenmad", "Lunch": "Frokost", "Dinner": "Aftensmad", "Amount (g)": "Mængde (g)", "Add food": "Tilføj fødevare", "Calories": "Kalorier", "Saved foods": "Gemte fødevarer", "Save a food": "Gem en fødevare", "📷 Scan label from a photo": "📷 Scan etiket fra et foto", "Numbers are for": "Tallene gælder for", "One serving": "Én portion", "Save food": "Gem fødevare", "Cancel edit": "Annullér redigering", "Build a meal": "Sammensæt et måltid", "Put foods together once and add the whole meal in one tap. Search your saved foods and the standard foods below.": "Sæt fødevarer sammen én gang, og tilføj hele måltidet med ét tryk. Søg i dine gemte fødevarer og standardfødevarerne nedenfor.", "Meal name": "Måltidets navn", "Category": "Kategori", "Choose": "Vælg", "Add food to meal": "Tilføj fødevare til måltid", "Save meal": "Gem måltid", "Add to day": "Tilføj til dagen", "Export my data": "Eksportér mine data", "Saves everything in the app (workouts, plans, running, food, Daily Tracker, weekly overview, saved foods and meals) as one backup file on this phone.": "Gemmer alt i appen (træninger, planer, løb, mad, daglig tracker, ugeoversigt, gemte fødevarer og måltider) som én backupfil på denne telefon.", "Import my data": "Importér mine data", "Pick a backup file made with Export. Nothing is deleted: dates and settings in the backup overwrite the same ones here, and everything else stays.": "Vælg en backupfil lavet med Eksportér. Intet slettes: Datoer og indstillinger i backuppen overskriver de samme her, og alt andet bliver.", "Or paste the backup text": "Eller indsæt backupteksten", "Import": "Importér", "Cancel": "Annullér", "Macro target period": "Makromålsperiode", "Day by day": "Dag for dag", "Green means within 10% of the target.": "Grøn betyder inden for 10 % af målet.", "Plan to load from": "Vælg plan", "Planned day to load": "Vælg planlagt dag", "Load planned day": "Indlæs planlagt dag", "Clear this day": "Ryd denne dag", "Exercises": "Øvelser", "Sets logged": "Sæt logget", "Grind complete!": "Pas fuldført!", "Workout plan": "Træningsplan", "Pick the plan to work on, or start a new one. Every change saves to the plan right away. Load a day from it on the Workout tab or in the Weekly Overview.": "Vælg den plan, du vil arbejde med, eller start en ny. Alle ændringer gemmes med det samme i planen. Indlæs en dag fra den under fanen Træningspas eller i Ugeoversigt.", "Plan to edit": "Plan, du vil redigere", "+ New plan": "+ Ny plan", "Days in this plan": "Dage i denne plan", "Your workout plans. Edit opens a plan on the Create Workout tab, where you can also start a new one.": "Dine træningsplaner. Redigér åbner en plan under fanen Opret træning, hvor du også kan starte en ny.", "Add food to this day": "Tilføj mad til denne dag", "Add and save": "Tilføj og gem", "Food on this day": "Mad på denne dag", "Pick a saved food to edit or remove it. To add food to a day, use Changes in food above.": "Vælg en gemt fødevare for at redigere eller fjerne den. Brug Ændringer i mad ovenfor til at tilføje mad til en dag.", "Open a day to pick its workout and food choices. Each week has its own plan: use the arrows to plan ahead or look back.": "Åbn en dag for at vælge dens træning og mad. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage.", "This week": "Denne uge", "Next week ›": "Næste uge ›", "Edit or remove your saved meals here. To add a meal to a day, use Changes in food on My foods.": "Redigér eller fjern dine gemte måltider her. Brug Ændringer i mad under Mine fødevarer til at tilføje et måltid til en dag.", "Type a name to search your own foods and the standard foods, or tap ▾ to browse them. You can also enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.": "Skriv et navn for at søge i dine egne fødevarer og standardfødevarerne, eller tryk på ▾ for at se dem alle. Du kan også indtaste noget nyt, f.eks. en restaurantret. Tilføj det kun til denne dag, eller tilføj det, og gem det i Mine fødevarer."},ATT={"Search foods": "Søg efter fødevarer", "Home screen":"Forside","Where I train": "Her træner jeg", "My equipment at home": "Mit udstyr derhjemme", "Sections": "Sektioner", "Previous day": "Forrige dag", "Day": "Dag", "Next day": "Næste dag", "Sleep hours": "Søvn, timer", "Sleep minutes": "Søvn, minutter", "How did the day go?": "Hvordan gik dagen?", "Name this plan": "Giv planen et navn", "Training days": "Træningsdage", "For example Push, Pull or Legs": "F.eks. Push, Pull eller Ben", "mm:ss or h:mm:ss": "mm:ss eller t:mm:ss", "Run date": "Løbsdato", "optional": "valgfri", "Search saved foods": "Søg i gemte fødevarer", "Choose a saved food": "Vælg en gemt fødevare", "For example Greek yoghurt": "F.eks. græsk yoghurt", "For example Post-workout shake": "F.eks. shake efter træning", "Search foods to add": "Søg efter fødevarer, du vil tilføje", "Choose a saved food to add": "Vælg en gemt fødevare, der skal tilføjes", "grams": "gram", "Grams, for foods saved per 100 g": "Gram, for fødevarer gemt pr. 100 g", "Paste the backup text here": "Indsæt backupteksten her", "Workout date": "Træningsdato", "Session totals": "Totaler for passet", "For example Pizza Margherita": "F.eks. Pizza Margherita", "Saved foods and foods logged before": "Gemte og tidligere loggede fødevarer", "Previous week": "Forrige uge", "Show all saved meals and foods": "Vis alle gemte måltider og fødevarer", "Close": "Luk"};
+  var TXT={"Group": "Gruppe", "Standard foods: The Danish Food Composition Database (fcdb.fooddata.dk), version 6.1, May 2026, National Food Institute, Technical University of Denmark (CC BY 4.0). Chicken breast without skin: USDA FoodData Central. We picked the foods, shortened the names and estimated the cooked weights.": "Standardfødevarer: Den Danske Fødevaredatabase (fcdb.fooddata.dk), version 6.1, maj 2026, DTU Fødevareinstituttet (CC BY 4.0). Kyllingebryst uden skind: USDA FoodData Central. Vi har udvalgt fødevarerne, forkortet navnene og anslået vægten efter tilberedning.", "Loading your workouts": "Indlæser dine træninger", "Your saved workouts have not loaded yet. You can add exercises as soon as they do, so nothing gets overwritten.": "Dine gemte træninger er ikke indlæst endnu. Du kan tilføje øvelser, så snart de er indlæst, så intet bliver overskrevet.", "Training": "Træning", "Running": "Løb", "Food": "Mad", "Daily Tracker": "Daglig tracker", "Weekly Overview": "Ugeoversigt", "Workout": "Træningspas", "Create Workout": "Opret træning", "Progress": "Fremskridt", "My foods": "Mine fødevarer", "Saved meals": "Gemte måltider", "Macro Tracker": "Makrotracker", "Macros": "Makroer", "Saved workout plans": "Gemte træningsplaner", "Today": "I dag", "Steps": "Skridt", "Daily step target": "Dagligt skridtmål", "Sleep": "Søvn", "h": "t", "Sleep quality (1-10)": "Søvnkvalitet (1-10)", "Water (L)": "Vand (L)", "Weight (kg)": "Vægt (kg)", "Notes": "Noter", "Changes in food": "Ændringer i mad", "Ate less, or skipped something? Tap Change on a food or meal to set the grams or take items off this day.": "Spiste du mindre, eller sprang du noget over? Tryk på Ret ud for en fødevare eller et måltid for at ændre mængden eller fjerne noget fra dagen.", "Plan name": "Plannavn", "Clear": "Ryd", "Day name": "Dagens navn", "Remove day": "Fjern dag", "Run tracker": "Løbetracker", "Length (km)": "Distance (km)", "Run time": "Løbetid", "Add to tracker": "Tilføj til tracker", "Enter what you ran.": "Indtast, hvad du løb.", "Periodic Macro Target": "Periodisk makromål", "Set your calorie and macro targets for a set period of time, for example a cut or a bulk. On days inside a period, the tracker shows how much is left. If periods overlap, the one that started last wins, and you'll be asked to confirm before saving one that overlaps.": "Angiv dine kalorie- og makromål for en bestemt periode, f.eks. et cut eller en bulk. På dage i en periode viser trackeren, hvor meget der er tilbage. Hvis perioder overlapper, gælder den, der startede sidst, og du bliver bedt om at bekræfte, før du gemmer en, der overlapper.", "From": "Fra", "To": "Til", "Calories (kcal)": "Kalorier (kcal)", "Carbs (g)": "Kulhydrat (g)", "Fat (g)": "Fedt (g)", "Calculate calories from macros": "Beregn kalorier ud fra makroer", "Save period": "Gem periode", "Meal": "Måltid", "Breakfast": "Morgenmad", "Lunch": "Frokost", "Dinner": "Aftensmad", "Amount (g)": "Mængde (g)", "Add food": "Tilføj fødevare", "Calories": "Kalorier", "Save a food": "Gem en fødevare", "📷 Scan label from a photo": "📷 Scan etiket fra et foto", "Numbers are for": "Tallene gælder for", "One serving": "Én portion", "Save food": "Gem fødevare", "Cancel edit": "Annullér redigering", "Build a meal": "Sammensæt et måltid", "Put foods together once and add the whole meal in one tap. Search all foods below.": "Sæt fødevarer sammen én gang, og tilføj hele måltidet med ét tryk. Søg i alle fødevarer nedenfor.", "Meal name": "Måltidets navn", "Category": "Kategori", "Choose": "Vælg", "Add food to meal": "Tilføj fødevare til måltid", "Save meal": "Gem måltid", "Add to day": "Tilføj til dagen", "Export my data": "Eksportér mine data", "Saves everything in the app (workouts, plans, running, food, Daily Tracker, weekly overview, saved foods and meals) as one backup file on this phone.": "Gemmer alt i appen (træninger, planer, løb, mad, daglig tracker, ugeoversigt, gemte fødevarer og måltider) som én backupfil på denne telefon.", "Import my data": "Importér mine data", "Pick a backup file made with Export. Nothing is deleted: dates and settings in the backup overwrite the same ones here, and everything else stays.": "Vælg en backupfil lavet med Eksportér. Intet slettes: Datoer og indstillinger i backuppen overskriver de samme her, og alt andet bliver.", "Or paste the backup text": "Eller indsæt backupteksten", "Import": "Importér", "Cancel": "Annullér", "Macro target period": "Makromålsperiode", "Day by day": "Dag for dag", "Green means within 10% of the target.": "Grøn betyder inden for 10 % af målet.", "Plan to load from": "Vælg plan", "Planned day to load": "Vælg planlagt dag", "Load planned day": "Indlæs planlagt dag", "Clear this day": "Ryd denne dag", "Exercises": "Øvelser", "Sets logged": "Sæt logget", "Grind complete!": "Pas fuldført!", "Workout plan": "Træningsplan", "Pick the plan to work on, or start a new one. Every change saves to the plan right away. Load a day from it on the Workout tab or in the Weekly Overview.": "Vælg den plan, du vil arbejde med, eller start en ny. Alle ændringer gemmes med det samme i planen. Indlæs en dag fra den under fanen Træningspas eller i Ugeoversigt.", "Plan to edit": "Plan, du vil redigere", "+ New plan": "+ Ny plan", "Days in this plan": "Dage i denne plan", "Your workout plans. Edit opens a plan on the Create Workout tab, where you can also start a new one.": "Dine træningsplaner. Redigér åbner en plan under fanen Opret træning, hvor du også kan starte en ny.", "Add food to this day": "Tilføj mad til denne dag", "Add and save": "Tilføj og gem", "Food on this day": "Mad på denne dag", "Open a day to pick its workout and food choices. Each week has its own plan: use the arrows to plan ahead or look back.": "Åbn en dag for at vælge dens træning og mad. Hver uge har sin egen plan: Brug pilene til at planlægge frem eller se tilbage.", "This week": "Denne uge", "Next week ›": "Næste uge ›", "Edit or remove your saved meals here. To add a meal to a day, use Changes in food on My foods.": "Redigér eller fjern dine gemte måltider her. Brug Ændringer i mad under Mine fødevarer til at tilføje et måltid til en dag.", "Type a name to search all foods, or tap ▾ to browse them by group. Pick one of your own to edit or remove it. You can also enter something new, like a restaurant dish. Add it to this day only, or add it and save it to My foods.": "Skriv et navn for at søge i alle fødevarer, eller tryk på ▾ for at se dem i grupper. Vælg en af dine egne for at redigere eller fjerne den. Du kan også indtaste noget nyt, f.eks. en restaurantret. Tilføj det kun til denne dag, eller tilføj det, og gem det i Mine fødevarer."},ATT={"Search foods": "Søg efter fødevarer", "Home screen":"Forside","Where I train": "Her træner jeg", "My equipment at home": "Mit udstyr derhjemme", "Sections": "Sektioner", "Previous day": "Forrige dag", "Day": "Dag", "Next day": "Næste dag", "Sleep hours": "Søvn, timer", "Sleep minutes": "Søvn, minutter", "How did the day go?": "Hvordan gik dagen?", "Name this plan": "Giv planen et navn", "Training days": "Træningsdage", "For example Push, Pull or Legs": "F.eks. Push, Pull eller Ben", "mm:ss or h:mm:ss": "mm:ss eller t:mm:ss", "Run date": "Løbsdato", "optional": "valgfri", "For example Greek yoghurt": "F.eks. græsk yoghurt", "For example Post-workout shake": "F.eks. shake efter træning", "Search foods to add": "Søg efter fødevarer, du vil tilføje", "Choose a food to add": "Vælg en fødevare, der skal tilføjes", "grams": "gram", "Grams, for foods saved per 100 g": "Gram, for fødevarer gemt pr. 100 g", "Paste the backup text here": "Indsæt backupteksten her", "Workout date": "Træningsdato", "Session totals": "Totaler for passet", "For example Pizza Margherita": "F.eks. Pizza Margherita", "Saved foods and foods logged before": "Gemte og tidligere loggede fødevarer", "Previous week": "Forrige uge", "Show all saved meals and foods": "Vis alle gemte måltider og fødevarer", "Close": "Luk"};
   document.documentElement.lang=LANG;
   var langWanted=LANG;
   function langStore(l){try{localStorage.setItem(LANGKEY,l);return localStorage.getItem(LANGKEY)===l}catch(e){return false}}
@@ -1637,7 +1620,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   }
   /* the choice is also kept on the device, so the right one shows before the account has loaded */
   function barWas(){try{return localStorage.getItem("mf-bar-v1")!=="0"}catch(e){return true}}
-  var state={date:ymd(new Date()),sessions:{},custom:[],hidden:[],place:null,gear:["d","e"],off:[],fav:null,bar:barWas(),info:true,tick:false,warm:true,note:true,notes:[],program:defaultProgram(),plans:[],editId:null,planDay:0,runPlan:{days:[{id:rid(),name:"Day 1",km:null,sec:null}]},runs:[],food:{},daily:{},stepGoal:null,foodPlan:{periods:[]},foodLib:{favs:[],meals:[]},week:{weeks:{}},libEdit:null,libSel:null,mealDraft:[],tab:"log",view:"home",progEx:null,loaded:false};
+  var state={date:ymd(new Date()),sessions:{},custom:[],hidden:[],place:null,gear:["d","e"],off:[],fav:null,bar:barWas(),info:true,tick:false,warm:true,note:true,notes:[],program:defaultProgram(),plans:[],editId:null,planDay:0,runPlan:{days:[{id:rid(),name:"Day 1",km:null,sec:null}]},runs:[],food:{},daily:{},stepGoal:null,foodPlan:{periods:[]},foodLib:{favs:[],meals:[]},week:{weeks:{}},libEdit:null,mealDraft:[],tab:"log",view:"home",progEx:null,loaded:false};
   var pending={},rev={},timers={},chain=Promise.resolve(),pickers=[];
   var outbox={},otimes={},srv={},offline=false,retryTimer=null,LS2="liftlog-outbox-v1";
   var db=null,col=null,uid=null,mode="local",LS="liftlog-v1";
@@ -1791,7 +1774,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     if(!d||typeof d!=="object")return null;
     var favs=[],meals=[];
     (Array.isArray(d.favs)?d.favs:[]).slice(0,MAXFAVS).forEach(function(r){
-      var e=cleanFoodEntry(r);if(!e)return;e.b=r.b===100?100:0;e.id=typeof r.id==="string"&&r.id?r.id:rid();favs.push(e);
+      var e=cleanFoodEntry(r);if(!e)return;e.b=r.b===100?100:0;e.id=typeof r.id==="string"&&r.id?r.id:rid();if(typeof r.g==="string"&&groupNo(r.g)>=0)e.g=r.g;favs.push(e);
     });
     (Array.isArray(d.meals)?d.meals:[]).slice(0,MAXMEALS).forEach(function(m){
       if(!m||typeof m.name!=="string"||!m.name.trim()||!Array.isArray(m.items))return;
@@ -3206,11 +3189,63 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     });
     return a.concat(b).slice(0,n);
   }
-  /* the top of an open list: My foods | Standard foods; the standard side shows the groups, then the foods of one group */
-  function stdSwitch(std){return '<li class="none stdsw" role="presentation"><button type="button" data-sv="own" aria-pressed="'+!std+'">'+Tr("My foods","Mine fødevarer")+'</button><button type="button" data-sv="std" aria-pressed="'+!!std+'">'+Tr("Standard foods","Standardfødevarer")+"</button></li>"}
-  function stdGroups(){return STDG.map(function(g,i){return '<li class="stdg" role="option" data-sg="'+i+'">'+(DA?g[0]:g[1])+'<span aria-hidden="true">›</span></li>'}).join("")}
-  function stdBack(i){return '<li class="stdg stdb" role="option" data-sg="-1"><span aria-hidden="true">‹</span>'+Tr("All groups","Alle grupper")+"</li>"+ofGroup(DA?STDG[i][0]:STDG[i][1])}
-  function stdIn(i){return stdAll().filter(function(s){return s.g===i})}
+  /* An open list starts with the groups: my own foods, saved meals (only in Changes in food), then the food groups. A group shows
+     my own foods first, then the standard ones. seg: -1 = the groups, "own", "meals" or the number of a food group. */
+  function segOf(v){return /^-?\d+$/.test(v)?+v:v}
+  function segName(s){return s==="own"?Tr("My own foods","Mine egne fødevarer"):s==="meals"?Tr("Saved meals","Gemte måltider"):DA?STDG[s][0]:STDG[s][1]}
+  function segRow(s,n){return '<li class="stdg" role="option" data-sg="'+s+'"><span>'+segName(s)+(n?" ("+n+")":"")+'</span><span aria-hidden="true">\u203a</span></li>'}
+  function segRows(meals){
+    var n=state.foodLib.favs.length;
+    return (n?segRow("own",n):"")+(meals?segRow("meals",meals):"")+STDG.map(function(g,i){return segRow(i)}).join("");
+  }
+  function segBack(s){return '<li class="stdg stdb" role="option" data-sg="-1"><span aria-hidden="true">\u2039</span>'+Tr("All groups","Alle grupper")+"</li>"+ofGroup(segName(s))}
+  function ownFoods(){return state.foodLib.favs.slice().sort(function(a,b){return daCmp(a.name,b.name)})}
+  function ownIn(s){return s==="own"?ownFoods():typeof s==="number"&&s>=0?ownFoods().filter(function(f){return favGroup(f)===s}):[]}
+  function stdIn(s){return typeof s==="number"&&s>=0?stdAll().filter(function(x){return x.g===s&&!favByName(x.name)}):[]}
+  function ownTag(f){return (f.b===100?Tr("My own · per 100 g","Min egen · pr. 100 g"):Tr("My own · one serving","Min egen · én portion"))+" · "+fmtInt(f.kcal)+" kcal"}
+  /* the group of one of my own foods: the one chosen in Save a food, else a guess from its name (-1 = no idea, then it's only under My own foods) */
+  function groupNo(k){for(var i=0;i<STDG.length;i++)if(STDG[i][1]===k)return i;return -1}
+  function favGroup(f){var i=f.g?groupNo(f.g):-1;return i>=0?i:groupGuess(f.name)}
+  /* common words that settle it before the name is compared with the standard foods; the first hit wins */
+  var GRULE=[
+    [/protein(pulver|shake)|whey|kasein|casein|protein powder|pudding|budding|ris ?a? ?la ?mande/,"Eggs, milk and cheese"],
+    [/(protein|müsli|energi|snack)[ -]?bar|barebells|slik|candy|chokolade|chocolate|kage|cake|cookie|småkage|(^| )is$|ice cream|popcorn|kartoffelchips|(^| )chips/,"Sweets, cakes and snacks"],
+    [/pizza|burger(?!bolle|ryg)|kebab|shawarma|durum|sushi|pomfrit|nuggets/,"Fast food and takeaway"],
+    [/hummus|dressing|sauce|sovs|ketchup|sennep|mustard|syltetøj|marmelade/,"Sauces and extras"],
+    [/pålæg|leverpostej|spegepølse|salami|hamburgerryg|skinke|(^| )ham( |$)/,"Cold cuts and spreads"],
+    [/peanut ?butter|jordnøddesmør|mandelsmør|nødder|(^| )nuts/,"Nuts, seeds, oil and butter"],
+    [/(^| )(rosenkål|grønt|vegetables|salat|salad)|grøntsager/,"Vegetables"],
+    [/banan|bær( |$)|(^| )æbler?( |$)|vindrue|appelsin|(^| )pærer?( |$)/,"Fruit and berries"],
+    [/wrap|tortilla|pita|bolle(r)?$|burgerbolle|toast|knækbrød|brød|(jasmin|basmati|brune? |fuldkorns|parboiled )ris|(^| )ris( |$)|nudler|noodles|spaghetti/,"Bread, grains, rice and potatoes"],
+    [/ost( |$)|(^| )æg|cheese/,"Eggs, milk and cheese"]
+  ];
+  var GUESS={},GWORDS=null,GSTOP={};
+  "uden med fra til og af på ca the with without and for rå råt raw kogt kogte ukogt ukogte boiled cooked uncooked stegt fried tilberedt skind skin fedt fat mager lean let light mild frost frozen dåse canned tør tørret dried naturel plain fuldkorn wholegrain hel hele whole rød røde red grøn grønne green hvid hvide white sort sorte black gul yellow mørk dark lys øko økologisk organic stor lille small large skiver sliced ny frisk fresh sukker sugar salt smag gram pris x takeaway fastfood".split(" ").forEach(function(w){GSTOP[w]=1});
+  function gWords(s){return s.toLowerCase().split(/[^a-z0-9æøåéèüöä]+/).filter(function(w){return w.length>1&&!GSTOP[w]&&!/^\d+$/.test(w)})}
+  function groupGuess(name){
+    var nm=String(name||"").trim().toLowerCase();if(!nm)return -1;
+    if(GUESS["$"+nm]!=null)return GUESS["$"+nm];
+    var g=-1,exact=stdAll().filter(function(s){return s.name.toLowerCase()===nm})[0];
+    if(exact)g=exact.g;
+    else{
+      GRULE.some(function(r){if(r[0].test(nm)){g=groupNo(r[1]);return true}});
+    }
+    if(g<0){
+      if(!GWORDS)GWORDS=STDF.map(function(r){return {g:r[8],w:gWords(r[0]+" "+r[1]+" "+r[2]),n:gWords(r[0]+" "+r[1])}});
+      var ws=gWords(nm),best=0,vote=[];
+      GWORDS.forEach(function(r){
+        var sc=0;
+        ws.forEach(function(w){
+          if(r.n.indexOf(w)>=0)sc+=4;else if(r.w.indexOf(w)>=0)sc+=3;
+          else if(r.w.some(function(k){return k.length>3&&w.length>k.length&&w.slice(-k.length)===k}))sc+=2;   /* Danish compounds: the last part says what it is */
+        });
+        if(sc>best){best=sc;vote=[]}
+        if(sc&&sc===best)vote[r.g]=(vote[r.g]||0)+1;
+      });
+      var top=0;vote.forEach(function(n,i){if(n>top){top=n;g=i}});
+    }
+    return GUESS["$"+nm]=g;
+  }
   function stdTag(s){return Tr("Per 100 g · ","Pr. 100 g · ")+fmtInt(s.kcal)+" kcal · P "+fmt(s.p)+(s.raw?Tr(" · weighed before cooking"," · vejet før tilberedning"):s.est?Tr(" · weighed after cooking"," · vejet efter tilberedning"):"")}
   function stdMsg(s){
     return s.raw?Tr("Weigh it before cooking. Weighed it afterwards? Pick the line that says cooked instead.","Vej det før tilberedning. Har du vejet det bagefter? Så vælg linjen, hvor der står tilberedt.")
@@ -3218,7 +3253,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       :STDG[s.g][1]==="Drinks"?Tr("Numbers are for 100 g, which is about 1 dl. A can of 33 cl is about 330 g.","Tallene gælder for 100 g, som svarer til cirka 1 dl. En dåse på 33 cl er cirka 330 g.")
       :Tr("Numbers are for 100 g. Set the amount you ate.","Tallene gælder for 100 g. Angiv mængden, du spiste.");
   }
-  var ofStd=null,ofSeg=-1,mStd=null,mSeg=-1;   /* open lists: standard foods or my own (null = not chosen yet), and which group */
+  var ofSeg=-1,mSeg=-1;   /* which group the open lists show */
   var ofArmed=false,ofTimer=null,ofHits=[],ofMealId=null;
   /* the saved meal picked in the card (null = a single food) */
   function ofMealSel(){return ofMealId?state.foodLib.meals.filter(function(x){return x.id===ofMealId&&x.items.length})[0]||null:null}
@@ -3241,6 +3276,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   }
   function ofDisarm(){ofArmed=false;clearTimeout(ofTimer)}
   function ofUpd(){
+    ofOwnUpd();
     var mm=ofMealSel(),sv=$("#ofSave"),sum=$("#ofSum");
     if(ofMealId&&!mm)ofMealId=null;
     ["ofBasis","ofKcal","ofP","ofC","ofF","ofCalc"].forEach(function(id){$("#"+id).disabled=!!mm});
@@ -3265,39 +3301,27 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     var it=h.it,tag;
     if(h.t==="d")tag=stdTag(it);
     else if(h.t==="m")tag=Tr("Saved meal","Gemt måltid")+(it.meal?" · "+(ML[it.meal]||it.meal):"")+" · "+fmtInt(mealTotal(it.items))+" kcal";
-    else tag=(h.t==="f"?(it.b===100?Tr("Saved · per 100 g","Gemt · pr. 100 g"):Tr("Saved · one serving","Gemt · én portion")):Tr("Logged before","Logget før"))+" · "+fmtInt(it.kcal)+" kcal";
+    else tag=h.t==="f"?ownTag(it):Tr("Logged before","Logget før")+" · "+fmtInt(it.kcal)+" kcal";
     return '<li role="option" data-oi="'+i+'">'+esc(it.name)+"<small>"+tag+"</small></li>";
   }
   function ofGroup(t){return '<li class="none ofgrp" role="presentation">'+t+"</li>"}
-  /* all=true: the ▾ button lists every saved meal, then every saved food, A–Z, without typing */
+  /* all=true: the ▾ button opens the groups, without typing */
   function ofSuggest(all){
     var q=$("#ofName").value.trim(),list=$("#ofList"),seen={},hits=[];
     var meals=state.foodLib.meals.filter(function(m){return m.items.length}).sort(function(a,b){return daCmp(a.name,b.name)});
     if(all===true){
-      var fs=state.foodLib.favs.slice().sort(function(a,b){return daCmp(a.name,b.name)});
-      ofHits=meals.map(function(m){return {t:"m",it:m}}).concat(fs.map(function(f){return {t:"f",it:f}}));
-      var h="";
-      if(ofStd==null)ofStd=!ofHits.length;
-      list.dataset.all="1";list.hidden=false;$("#ofName").setAttribute("aria-expanded","true");$("#ofAll").setAttribute("aria-expanded","true");
-      if(ofStd){
-        ofHits=ofSeg<0?[]:stdIn(ofSeg).map(function(s){return {t:"d",it:s}});
-        list.innerHTML=stdSwitch(true)+(ofSeg<0?stdGroups():stdBack(ofSeg)+ofHits.map(ofLi).join(""));list.scrollTop=0;return;
-      }
-      h=stdSwitch(false);
-      if(meals.length)h+=ofGroup(Tr("Saved meals","Gemte måltider"))+ofHits.slice(0,meals.length).map(function(x,i){return ofLi(x,i)}).join("");
-      if(fs.length)h+=ofGroup(Tr("Saved foods","Gemte fødevarer"))+ofHits.slice(meals.length).map(function(x,i){return ofLi(x,i+meals.length)}).join("");
-      list.innerHTML=ofHits.length?h:h+Tr('<li class="none">Nothing saved yet</li>','<li class="none">Intet gemt endnu</li>');
-      list.hidden=false;list.dataset.all="1";$("#ofName").setAttribute("aria-expanded","true");$("#ofAll").setAttribute("aria-expanded","true");return;
+      ofHits=ofSeg==="meals"?meals.map(function(m){return {t:"m",it:m}}):ownIn(ofSeg).map(function(f){return {t:"f",it:f}}).concat(stdIn(ofSeg).map(function(s){return {t:"d",it:s}}));
+      list.innerHTML=ofSeg===-1?segRows(meals.length):segBack(ofSeg)+(ofHits.length?ofHits.map(ofLi).join(""):Tr('<li class="none">Nothing here yet</li>','<li class="none">Intet her endnu</li>'));
+      list.scrollTop=0;list.dataset.all="1";list.hidden=false;$("#ofName").setAttribute("aria-expanded","true");$("#ofAll").setAttribute("aria-expanded","true");return;
     }
     delete list.dataset.all;$("#ofAll").setAttribute("aria-expanded","false");
     if(q)meals.forEach(function(m){if(fmatch(m.name,q))hits.push({t:"m",it:m})});
     if(q)state.foodLib.favs.forEach(function(f){if(fmatch(f.name,q)){seen[f.name.toLowerCase()]=1;hits.push({t:"f",it:f})}});
     if(q)allFood().slice().reverse().forEach(function(i){var k=i.name.toLowerCase();if(seen[k]||i.src||i.items||!fmatch(i.name,q))return;seen[k]=1;hits.push({t:"l",it:i})});
     ofHits=hits.slice(0,8);
-    var own=ofHits.length,std=stdFind(q,14);
-    ofHits=ofHits.concat(std.map(function(s){return {t:"d",it:s}}));
+    ofHits=ofHits.concat(stdFind(q,14).filter(function(s){return !favByName(s.name)}).map(function(s){return {t:"d",it:s}}));
     if(!ofHits.length){list.hidden=true;$("#ofName").setAttribute("aria-expanded","false");return}
-    list.innerHTML=ofHits.slice(0,own).map(ofLi).join("")+(std.length?ofGroup(Tr("Standard foods","Standardfødevarer"))+std.map(function(s,i){return ofLi({t:"d",it:s},own+i)}).join(""):"");
+    list.innerHTML=ofHits.map(ofLi).join("");
     list.hidden=false;$("#ofName").setAttribute("aria-expanded","true");
   }
   function ofHide(){$("#ofList").hidden=true;delete $("#ofList").dataset.all;$("#ofName").setAttribute("aria-expanded","false");$("#ofAll").setAttribute("aria-expanded","false")}
@@ -3326,16 +3350,15 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     ofDisarm();$("#ofMsg").textContent="";ofSuggest();ofUpd()});
   $("#ofName").addEventListener("focus",function(){ofSuggest()});
   $("#ofAll").addEventListener("mousedown",function(ev){ev.preventDefault()});
-  $("#ofAll").addEventListener("click",function(){if(!$("#ofList").hidden&&$("#ofList").dataset.all)ofHide();else ofSuggest(true)});
+  $("#ofAll").addEventListener("click",function(){ofSeg=-1;if(!$("#ofList").hidden&&$("#ofList").dataset.all)ofHide();else ofSuggest(true)});
   document.addEventListener("click",function(ev){if(!ev.target.closest("#ofPick"))ofHide()});
   $("#ofName").addEventListener("blur",function(){setTimeout(ofHide,200)});
-  $("#ofName").addEventListener("keydown",function(ev){if(ev.key==="Escape")ofHide();if(ev.key==="Enter"&&!$("#ofList").hidden&&ofHits.length){ev.preventDefault();ofPick(0)}});
+  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("#ofList").hidden)ofHide()});
+  $("#ofName").addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!$("#ofList").hidden&&ofHits.length){ev.preventDefault();ofPick(0)}});
   $("#ofList").addEventListener("mousedown",function(ev){ev.preventDefault()});
   $("#ofList").addEventListener("click",function(ev){
-    var b=ev.target.closest("[data-sv]"),g=ev.target.closest("[data-sg]");
-    if(b||g)ev.stopPropagation();
-    if(b){ofStd=b.dataset.sv==="std";ofSeg=-1;ofSuggest(true);return}
-    if(g){ofSeg=+g.dataset.sg;ofSuggest(true);return}
+    var g=ev.target.closest("[data-sg]");
+    if(g){ev.stopPropagation();ofSeg=segOf(g.dataset.sg);ofSuggest(true);return}
     var li=ev.target.closest("[data-oi]");if(li)ofPick(+li.dataset.oi)});
   ["ofKcal","ofP","ofC","ofF","ofGrams"].forEach(function(id){$("#"+id).addEventListener("input",function(){ofDisarm();ofUpd()})});
   ["ofBasis","ofMeal"].forEach(function(id){$("#"+id).addEventListener("change",function(){
@@ -3450,9 +3473,9 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   }
   function saveFav(e){
     var old=favByName(e.name);
-    if(old){old.kcal=e.kcal;old.p=e.p;old.c=e.c;old.f=e.f;old.b=e.b||0;syncMealsFav(old.name,old);touch("foodlib");refreshToday("f",old.id,old.name);return "updated"}
+    if(old){old.kcal=e.kcal;old.p=e.p;old.c=e.c;old.f=e.f;old.b=e.b||0;if(e.g)old.g=e.g;syncMealsFav(old.name,old);touch("foodlib");refreshToday("f",old.id,old.name);return "updated"}
     if(state.foodLib.favs.length>=MAXFAVS)return "full";
-    state.foodLib.favs.push({id:rid(),name:e.name,kcal:e.kcal,p:e.p,c:e.c,f:e.f,b:e.b||0});
+    var nf={id:rid(),name:e.name,kcal:e.kcal,p:e.p,c:e.c,f:e.f,b:e.b||0};if(e.g)nf.g=e.g;state.foodLib.favs.push(nf);
     touch("foodlib");return "added";
   }
   /* a food saved per 100 g is scaled to the grams eaten; others are copied as they are */
@@ -3464,20 +3487,26 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   function copyEntry(e){return {name:e.name,kcal:e.kcal,p:e.p,c:e.c,f:e.f}}
   function libForm(clear){
     ["libName","libKcal","libP","libC","libF"].forEach(function(id){$("#"+id).value=""});
-    $("#libBasis").value="100";state.libEdit=null;if(clear)$("#libFormMsg").textContent="";
+    $("#libBasis").value="100";$("#libGroup").value="";state.libEdit=null;if(clear)$("#libFormMsg").textContent="";
   }
-  function updateLibBtn(){$("#libSave").disabled=!state.loaded||!$("#libName").value.trim()||num($("#libKcal").value)==null}
+  /* "Automatic" says which group the name would land in */
+  function libGroupUpd(){
+    var s=$("#libGroup"),g=groupGuess($("#libName").value),t=Tr("Automatic","Automatisk")+(g>=0?": "+segName(g):"");
+    if(!s.options.length)s.innerHTML='<option value=""></option>'+STDG.map(function(x){return '<option value="'+x[1]+'">'+(DA?x[0]:x[1])+"</option>"}).join("");
+    s.options[0].textContent=t;
+  }
+  function updateLibBtn(){libGroupUpd();$("#libSave").disabled=!state.loaded||!$("#libName").value.trim()||num($("#libKcal").value)==null}
   ["libName","libKcal"].forEach(function(id){$("#"+id).addEventListener("input",updateLibBtn)});
   $("#libSave").addEventListener("click",function(){
     if(!state.loaded)return;
     var name=$("#libName").value.trim().slice(0,60),kcal=num($("#libKcal").value),msg=$("#libFormMsg");
     if($("#scanMsg"))$("#scanMsg").textContent="";
     if(!name||kcal==null){msg.textContent=Tr("Enter a food and its calories.","Indtast en fødevare og dens kalorier.");return}
-    var e={name:name,kcal:Math.round(kcal*10)/10,p:num($("#libP").value),c:num($("#libC").value),f:num($("#libF").value),b:$("#libBasis").value==="100"?100:0};
+    var e={name:name,kcal:Math.round(kcal*10)/10,p:num($("#libP").value),c:num($("#libC").value),f:num($("#libF").value),b:$("#libBasis").value==="100"?100:0,g:$("#libGroup").value};
     if(state.libEdit){
       var f=state.foodLib.favs.filter(function(x){return x.id===state.libEdit})[0];
       var mc=0;
-      if(f){var oldNm=f.name;f.name=e.name;f.kcal=e.kcal;f.p=e.p;f.c=e.c;f.f=e.f;f.b=e.b;mc=syncMealsFav(oldNm,f);touch("foodlib");refreshToday("f",f.id,oldNm)}
+      if(f){var oldNm=f.name;f.name=e.name;f.kcal=e.kcal;f.p=e.p;f.c=e.c;f.f=e.f;f.b=e.b;if(e.g)f.g=e.g;else delete f.g;if(ofBase().toLowerCase()===oldNm.toLowerCase()){ofClear();ofUpd()}mc=syncMealsFav(oldNm,f);touch("foodlib");refreshToday("f",f.id,oldNm)}
       libForm(false);msg.textContent=Tr('Updated "','Opdaterede "')+name+'".'+(mc?" "+mc+(mc===1?Tr(" saved meal uses it and was"," gemt måltid bruger den og blev"):Tr(" saved meals use it and were"," gemte måltider bruger den og blev"))+Tr(" updated too."," også opdateret."):"");
     }else{
       var r=saveFav(e);
@@ -3488,26 +3517,18 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
   });
   $("#libCancel").addEventListener("click",function(){libForm(true);renderLib()});
 
-  function favPick(open){
-    var list=$("#libFavList");list.hidden=!open;$("#libFavBtn").setAttribute("aria-expanded",open);
-    if(open){var s=list.querySelector('[aria-selected="true"]');if(s)s.scrollIntoView({block:"nearest"})}
-  }
-  $("#libFavBtn").addEventListener("click",function(){favPick($("#libFavList").hidden)});
-  $("#libFavQ").addEventListener("input",function(){renderLib();favPick(!!this.value.trim())});
-  $("#libFavQ").addEventListener("keydown",function(ev){if(ev.key!=="Enter")return;var o=$("#libFavList").querySelectorAll("li[data-id]");if(o.length===1)o[0].click()});
   $("#mealFavQ").addEventListener("input",function(){renderLib();mealPick(!!this.value.trim())});
-  $("#libFavList").addEventListener("click",function(ev){
-    var li=ev.target.closest("li[data-id]");if(!li)return;
-    favPick(false);$("#libFavQ").value="";state.libSel=li.dataset.id;$("#libMsg").textContent="";disarm();renderLib();
-  });
-  document.addEventListener("click",function(ev){if(!ev.target.closest("#libFavPick"))favPick(false)});
-  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("#libFavList").hidden){favPick(false);$("#libFavBtn").focus()}});
-  $("#libFavs").addEventListener("click",function(ev){
+  /* the food named in Changes in food is one of the user's own: Edit and Remove */
+  function ofClear(){["ofName","ofGrams","ofKcal","ofP","ofC","ofF"].forEach(function(id){$("#"+id).value=""});$("#ofBasis").value="0";$("#ofMsg").textContent=""}
+  function ofOwnUpd(){
+    var box=$("#ofOwn"),f=ofMealId?null:favByName(ofBase());box.hidden=!f;
+    box.innerHTML=f?"<span>"+Tr("One of your own foods","En af dine egne fødevarer")+'</span><button class="btn" type="button" data-act="lfedit" data-id="'+esc(f.id)+'" aria-label="'+Tr("Edit ","Redigér ")+esc(f.name)+'">'+Tr("Edit","Redigér")+'</button><button class="rm" type="button" data-act="lfrm" data-id="'+esc(f.id)+'" aria-label="'+Tr("Remove ","Fjern ")+esc(f.name)+Tr(" from My foods"," fra Mine fødevarer")+'">'+(armedKey==="lf:"+f.id?Tr("Tap again","Tryk igen"):Tr("Remove","Fjern"))+"</button>":"";
+  }
+  $("#ofOwn").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-act]");if(!b||!state.loaded)return;
     var id=b.dataset.id,f=state.foodLib.favs.filter(function(x){return x.id===id})[0];if(!f)return;
-    if(b.dataset.act==="lfclr"){state.libSel=null;disarm();$("#libMsg").textContent="";if(state.libEdit===id)libForm(true);renderLib();$("#libFavBtn").focus();return}
     if(b.dataset.act==="lfedit"){
-      state.libEdit=id;
+      state.libEdit=id;$("#libGroup").value=f.g||"";
       $("#libBasis").value=f.b===100?"100":"0";$("#libName").value=f.name;$("#libKcal").value=fmt(f.kcal);$("#libP").value=fmt(f.p);$("#libC").value=fmt(f.c);$("#libF").value=fmt(f.f);
       $("#libFormMsg").textContent="";setTab("lib");renderLib();$("#libName").focus();$("#libName").scrollIntoView({block:"center"});return;
     }
@@ -3515,8 +3536,9 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       if(armedKey!=="lf:"+id){arm("lf:"+id);renderLib();return}
       disarm();state.foodLib.favs=state.foodLib.favs.filter(function(x){return x.id!==id});
       if(state.libEdit===id)libForm(true);
-      state.libSel=null;
-      touch("foodlib");renderLib();renderFood();
+      ofClear();
+      $("#ofMsg").textContent=Tr('Removed "','Fjernede "')+f.name+Tr('" from My foods. What you have logged stays.','" fra Mine fødevarer. Det, du har logget, bliver stående.');
+      touch("foodlib");renderLib();renderFood();ofUpd();
     }
   });
 
@@ -3533,15 +3555,15 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     $("#mealFavAdd").disabled=!state.loaded||!mealSel;
   }
   $("#mealName").addEventListener("input",updateMealBtns);
-  /* the Build a meal food picker works like the Saved foods one: search narrows the list, Enter picks a single match */
+  /* the Build a meal food picker works like the list in Changes in food: search narrows the list, Enter picks a single match */
   function mealPick(open){
     var l=$("#mealFavList");l.hidden=!open;$("#mealFavBtn").setAttribute("aria-expanded",open);
     if(open){var s=l.querySelector('[aria-selected="true"]');if(s)s.scrollIntoView({block:"nearest"})}
   }
-  $("#mealFavBtn").addEventListener("click",function(){mealPick($("#mealFavList").hidden)});
+  $("#mealFavBtn").addEventListener("click",function(){if($("#mealFavList").hidden&&mSeg!==-1){mSeg=-1;renderLib()}mealPick($("#mealFavList").hidden)});
   $("#mealFavList").addEventListener("click",function(ev){
-    var sb=ev.target.closest("[data-sv]"),sg=ev.target.closest("[data-sg]");
-    if(sb||sg){ev.stopPropagation();if(sb){mStd=sb.dataset.sv==="std";mSeg=-1}else mSeg=+sg.dataset.sg;renderLib();$("#mealFavList").scrollTop=0;return}
+    var sg=ev.target.closest("[data-sg]");
+    if(sg){ev.stopPropagation();mSeg=segOf(sg.dataset.sg);renderLib();$("#mealFavList").scrollTop=0;return}
     var li=ev.target.closest("li[data-id]");if(!li)return;
     mealPick(false);$("#mealFavQ").value="";mealSel=li.dataset.id;var sf=stdById(mealSel);$("#mealMsg").textContent=sf?stdMsg(sf):"";renderLib();
   });
@@ -3634,29 +3656,14 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     $("#libCancel").hidden=!editing;
     updateLibBtn();
     var favs=L.favs.slice().sort(function(a,b){return daCmp(a.name,b.name)});
-    if(state.libSel&&!favs.some(function(f){return f.id===state.libSel}))state.libSel=null;
-    $("#libFavPick").hidden=!favs.length;
-    var cur=favs.filter(function(f){return f.id===state.libSel})[0];
-    var lq=$("#libFavQ").value.trim(),lf=favs.filter(function(f){return fmatch(f.name,lq)});
-    $("#libFavBtnTxt").textContent=lq?(lf.length?lf.length+(lf.length===1?" match":Tr(" matches"," match")):Tr("No foods match","Ingen fødevarer matcher")):cur?cur.name:(favs.length?Tr("Choose a saved food (","Vælg en gemt fødevare (")+favs.length+")":"");
-    $("#libFavList").innerHTML=(lq&&!lf.length?Tr('<li class="none">No saved foods match</li>','<li class="none">Ingen gemte fødevarer matcher</li>'):"")+lf.map(function(f){return '<li role="option" data-id="'+esc(f.id)+'" aria-selected="'+(f.id===state.libSel)+'" title="'+esc(f.name)+'">'+esc(f.name)+"</li>"}).join("");
-    $("#libFavCard").innerHTML=cur?(function(f){
-      var mt=macroText(f),lbl=armedKey==="lf:"+f.id?Tr("Tap again","Tryk igen"):Tr("Remove","Fjern");
-      return '<article class="li"><div class="top"><div><h3>'+esc(f.name)+'</h3>'+((mt||f.b===100)?'<span class="tag">'+esc((mt?mt+" \u00b7 ":"")+(f.b===100?Tr("per 100 g","pr. 100 g"):""))+'</span>':"")+'</div><span class="rs">'+fmtInt(f.kcal)+' kcal'+(f.b===100?" /100 g":"")+'</span></div>'+
-        '<div class="acts">'+
-        '<button class="btn" type="button" data-act="lfedit" data-id="'+esc(f.id)+Tr('">Edit</button>','">Redigér</button>')+
-        '<button class="btn" type="button" data-act="lfclr" data-id="'+esc(f.id)+Tr('" aria-label="Clear the selected food">Clear</button>','" aria-label="Ryd den valgte fødevare">Ryd</button>')+
-        '<button class="rm" type="button" data-act="lfrm" data-id="'+esc(f.id)+Tr('" aria-label="Remove ','" aria-label="Fjern ')+esc(f.name)+Tr(' from My foods">',' fra Mine fødevarer">')+lbl+'</button></div></article>';
-    })(cur):(favs.length?Tr('<p class="note" style="margin:0">Pick a food above to edit or remove it.</p>','<p class="note" style="margin:0">Vælg en fødevare ovenfor for at redigere eller fjerne den.</p>'):Tr('<p class="empty">No saved foods yet. Save one below, or tap Add and save in Changes in food above.</p>','<p class="empty">Ingen gemte fødevarer endnu. Gem en nedenfor, eller tryk på Tilføj og gem under Ændringer i mad ovenfor.</p>'));
-    var mq=$("#mealFavQ").value.trim(),mf=favs.filter(function(f){return fmatch(f.name,mq)});
-    if(mStd==null)mStd=!favs.length;
-    var ms=mq?stdFind(mq,14):mStd&&mSeg>=0?stdIn(mSeg):[],mtop=mq?"":stdSwitch(mStd)+(mStd?(mSeg<0?stdGroups():stdBack(mSeg)):"");
-    if(!mq&&mStd)mf=[];
+    ofOwnUpd();
+    var mq=$("#mealFavQ").value.trim(),mf=mq?favs.filter(function(f){return fmatch(f.name,mq)}):ownIn(mSeg);
+    var ms=mq?stdFind(mq,14).filter(function(s){return !favByName(s.name)}):stdIn(mSeg),mtop=mq?"":mSeg===-1?segRows(0):segBack(mSeg);
     if(mealSel&&!stdById(mealSel)&&!favs.some(function(f){return f.id===mealSel}))mealSel=null;
     var mcur=favs.filter(function(f){return f.id===mealSel})[0]||stdById(mealSel);
-    $("#mealFavBtnTxt").textContent=mq?(mf.length+ms.length?(mf.length+ms.length)+(mf.length+ms.length===1?" match":Tr(" matches"," match")):Tr("No foods match","Ingen fødevarer matcher")):mcur?mcur.name+(mcur.b===100?" ("+fmtInt(mcur.kcal)+" kcal /100 g)":" ("+fmtInt(mcur.kcal)+" kcal)"):(favs.length?Tr("Choose a saved food (","Vælg en gemt fødevare (")+favs.length+")":Tr("No saved foods yet","Ingen gemte fødevarer endnu"));
-    $("#mealFavList").innerHTML=mtop+(mq&&!mf.length&&!ms.length?Tr('<li class="none">No foods match</li>','<li class="none">Ingen fødevarer matcher</li>'):"")+mf.map(function(f){return '<li role="option" data-id="'+esc(f.id)+'" aria-selected="'+(f.id===mealSel)+'" title="'+esc(f.name)+'">'+esc(f.name)+"</li>"}).join("")+
-      (ms.length?(mq?ofGroup(Tr("Standard foods","Standardfødevarer")):"")+ms.map(function(s){return '<li role="option" data-id="'+s.id+'" aria-selected="'+(s.id===mealSel)+'">'+esc(s.name)+"<small>"+stdTag(s)+"</small></li>"}).join(""):"");
+    $("#mealFavBtnTxt").textContent=mq?(mf.length+ms.length?(mf.length+ms.length)+(mf.length+ms.length===1?" match":Tr(" matches"," match")):Tr("No foods match","Ingen fødevarer matcher")):mcur?mcur.name+(mcur.b===100?" ("+fmtInt(mcur.kcal)+" kcal /100 g)":" ("+fmtInt(mcur.kcal)+" kcal)"):Tr("Choose a food","Vælg en fødevare");
+    $("#mealFavList").innerHTML=mtop+(mq&&!mf.length&&!ms.length?Tr('<li class="none">No foods match</li>','<li class="none">Ingen fødevarer matcher</li>'):"")+mf.map(function(f){return '<li role="option" data-id="'+esc(f.id)+'" aria-selected="'+(f.id===mealSel)+'" title="'+esc(f.name)+'">'+esc(f.name)+"<small>"+ownTag(f)+"</small></li>"}).join("")+
+      (ms.length?ms.map(function(s){return '<li role="option" data-id="'+s.id+'" aria-selected="'+(s.id===mealSel)+'">'+esc(s.name)+"<small>"+stdTag(s)+"</small></li>"}).join(""):"");
     var D=state.mealDraft;
     if(mdEdit>=D.length)mdEdit=-1;
     $("#mealDraft").innerHTML=D.length?D.map(function(e,i){
@@ -3671,7 +3678,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
       }
       return '<article class="li"><div class="top"><div><h3>'+esc(e.name)+'</h3>'+(mt?'<span class="tag">'+esc(mt)+'</span>':"")+'</div><span class="rs">'+fmtInt(e.kcal)+' kcal</span></div>'+
         '<div class="acts"><button class="btn" type="button" data-act="mded" data-i="'+i+Tr('" aria-label="Edit ','" aria-label="Redigér ')+esc(e.name)+Tr(' in this meal">Edit</button><button class="rm" type="button" data-act="mdrm" data-i="',' i måltidet">Redigér</button><button class="rm" type="button" data-act="mdrm" data-i="')+i+Tr('" aria-label="Take ','" aria-label="Tag ')+esc(e.name)+Tr(' out of this meal">Remove</button></div></article>',' ud af måltidet">Fjern</button></div></article>');
-    }).join("")+Tr('<p class="note" style="margin:0">Meal total: ','<p class="note" style="margin:0">Måltid i alt: ')+fmtInt(mealTotal(D))+' kcal</p>':Tr('<p class="empty">This meal is empty. Add saved foods above.</p>','<p class="empty">Måltidet er tomt. Tilføj gemte fødevarer ovenfor.</p>');
+    }).join("")+Tr('<p class="note" style="margin:0">Meal total: ','<p class="note" style="margin:0">Måltid i alt: ')+fmtInt(mealTotal(D))+' kcal</p>':Tr('<p class="empty">This meal is empty. Add foods above.</p>','<p class="empty">Måltidet er tomt. Tilføj fødevarer ovenfor.</p>');
     var meals=L.meals.slice().sort(function(a,b){return daCmp(a.name,b.name)});
     var mealCard=function(m){
       var lbl=armedKey==="lm:"+m.id?Tr("Tap again","Tryk igen"):Tr("Remove","Fjern");
@@ -4890,7 +4897,7 @@ return{EX:EX,CAP:CAP,GR:GR,GW:GW,VN:VN,frame:frame,has:function(n){return !!EX[n
     state.foodLib.meals.slice().sort(function(a,b){return daCmp(a.name,b.name)}).forEach(function(m){var sel=!!r&&r.t==="m"&&r.id===m.id;if(sel)found=true;ml+='<option value="m|'+esc(m.id)+'"'+(sel?" selected":"")+'>'+esc(m.name+(m.meal?" ("+(ML[m.meal]||m.meal)+")":""))+'</option>'});
     state.foodLib.favs.slice().sort(function(a,b){return daCmp(a.name,b.name)}).forEach(function(f){var sel=!!r&&r.t==="f"&&r.id===f.id;if(sel)found=true;fl+='<option value="f|'+esc(f.id)+'"'+(sel?" selected":"")+'>'+esc(f.name)+'</option>'});
     if(ml)out+=Tr('<optgroup label="Saved meals">','<optgroup label="Gemte måltider">')+ml+'</optgroup>';
-    if(fl)out+=Tr('<optgroup label="Saved foods">','<optgroup label="Gemte fødevarer">')+fl+'</optgroup>';
+    if(fl)out+=Tr('<optgroup label="My own foods">','<optgroup label="Mine egne fødevarer">')+fl+'</optgroup>';
     if(!found)out+='<option value="'+esc(r.t+"|"+r.id)+'" selected>'+esc((r.n||Tr("Food","Mad"))+Tr(" (no longer saved)"," (ikke længere gemt)"))+'</option>';
     return out;
   }
